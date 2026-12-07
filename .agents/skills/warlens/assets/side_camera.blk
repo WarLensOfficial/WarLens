@@ -1,0 +1,214 @@
+selected_tag:t=""
+bin_dump_file:t=""
+
+mission_settings{
+  atmosphere{
+    pressure:r=760
+    temperature:r=15
+  }
+
+  stars{
+    latitude:r=48
+    longitude:r=44
+    year:i=1940
+    month:i=1
+    day:i=15
+    time:r=12
+  }
+
+  player{
+    army:i=1
+    wing:t="armada_01"
+  }
+
+  player_teamB{
+    army:i=2
+  }
+
+  mission{
+    name:t="warlens_f15ex_5000_right_v04"
+    level:t="levels/britain.bin"
+    type:t="singleMission"
+    restoreType:t="attempts"
+    optionalTakeOff:b=no
+    campaign:t="UserMissions"
+    environment:t="Day"
+    weather:t="good"
+    missionDebriefing:t=""
+    missionBriefing:t=""
+    difficulty:t="arcade"
+    unlockGUID:t=""
+
+    tags{
+    }
+
+    missionType{
+      _Dom:b=no
+      _Conq:b=no
+      _CnvA:b=no
+      _CnvB:b=no
+      _ArtDA:b=no
+      _ArtDB:b=no
+      _Bttl:b=no
+      _DBttlA:b=no
+      _DBttlB:b=no
+      _Bto:b=no
+      _Flc:b=no
+      _v1_race_straight:b=no
+      _v1_race_inverted:b=no
+      _v2_race_straight:b=no
+      _v2_race_inverted:b=no
+      _Conq1:b=no
+      _Conq2:b=no
+      _Conq3:b=no
+      _Conq4:b=no
+      _Conq5:b=no
+      _Conq6:b=no
+    }
+  }
+
+  spectator_points{
+  }
+
+  cover_points{
+  }
+
+  aiParams{
+    aiEffectivenessViscosity:r=90
+    effectivenessDistances:p2=2500, 7000
+  }
+}
+
+imports{
+}
+
+triggers{
+  isCategory:b=yes
+  is_enabled:b=yes
+  warlens_flat_camera{
+    is_enabled:b=yes
+    props{
+      actionsType:t="PERFORM_ONE_BY_ONE"
+      conditionsType:t="ALL"
+      enableAfterComplete:b=no
+    }
+    events{ periodicEvent{ time:r=1 } }
+    conditions{
+      unitWhenStatus{
+        object:t="armada_01"
+        object_type:t="isAlive"
+        check_objects:t="all"
+      }
+    }
+    actions{
+      missionStartCutscene{
+        target:t="armada_01"
+        second_target:t="armada_01"
+        duration:r=12
+        camera_type:t="flat"
+        flat_offs:p3=0, 0, -45
+        direction_amp:r=0
+        frequency:r=0
+        constant_fov:r=40
+        zoom:r=1
+        shake_mult:r=0
+        shake_accel:r=0
+        fov_accel:r=0
+        resetCamera:b=yes
+        mustHaveGui:b=no
+        delayPlayer:b=no
+      }
+    }
+  }
+}
+
+mission_objectives{
+  isCategory:b=yes
+  is_enabled:b=yes
+}
+
+variables{
+}
+
+dialogs{
+}
+
+airfields{
+}
+
+effects{
+}
+
+units{
+  armada{
+    name:t="armada_01"
+    tm:m=[[1, 0, 0] [0, 1, 0] [0, 0, 1] [0, 5000, 0]]
+    unit_class:t="f_15ex"
+    objLayer:i=1
+    closed_waypoints:b=no
+    isShipSpline:b=no
+    shipTurnRadius:r=100
+    weapons:t=""
+    bullets0:t=""
+    bullets1:t=""
+    bullets2:t=""
+    bullets3:t=""
+    bulletsCount0:i=0
+    bulletsCount1:i=0
+    bulletsCount2:i=0
+    bulletsCount3:i=0
+
+    props{
+      army:i=1
+      count:i=1
+      isDelayed:b=no
+      player:b=yes
+      free_distance:r=70
+      floating_distance:r=50
+      minimum_distance_to_earth:r=20
+      altLimit:r=10000
+      speed:r=900
+      fuel:r=50
+      attack_type:t="fire_at_will"
+      skill:i=4
+
+      plane{
+        wing_formation:t="Diamond"
+        row_distances:r=3
+        col_distances:r=3
+        super_formation:t="Diamond"
+        super_row_distances:r=1.5
+        super_col_distances:r=1.5
+        ai_skill:t="NORMAL"
+        task:t="FLY_WAYPOINT"
+      }
+    }
+
+    way{
+    }
+  }
+}
+
+areas{
+}
+
+objLayers{
+  layer{
+    enabled:b=yes
+  }
+
+  layer{
+    enabled:b=yes
+  }
+
+  layer{
+    enabled:b=yes
+  }
+
+  layer{
+    enabled:b=yes
+  }
+}
+
+wayPoints{
+}

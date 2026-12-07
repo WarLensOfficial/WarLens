@@ -1,0 +1,3 @@
+interface:
+  display_name: "WarLens"
+  short_description: "生成可复现的战争雷霆摄影任务，沿用已验证机位并记录实机反馈"
