@@ -1,45 +1,45 @@
-# 静态预览、录像与照片模式
+# Static previews, replays, and photo mode
 
-静态任务通过将模拟时间倍率设为0保持几何，但这会使录像模拟时间不推进。用户当前客户端中，立即冻结的任务录像显示0秒，最近文件约6KB。不能因实时画面验收通过就声称录像或 Ansel 采集也通过。
+Static missions hold their geometry by setting simulation time speed to 0. The replay clock can stop advancing as a result. On the player's client, immediately frozen missions produced zero-second replays, with the latest file about 6 KB. Verify live rendering, replays, and Ansel capture separately.
 
-官方介绍 Ansel 在录像回放中暂停拍摄：https://warthunder.com/en/news/4360-competition-nvidia-ansel-in-war-thunder-and-a-competition-a-new-look-en/ 。这是历史功能文档；具体客户端/驱动可用性由用户实测。用户报告任务中不能启用照片模式时，不承诺在任务中强行启用，不更改安全或反作弊配置。
+The historical War Thunder announcement describes pausing a replay for an Ansel photo. Availability depends on the player testing their client and driver. If photo mode is unavailable inside a mission, use supported capture workflows and preserve security and anti-cheat settings. [War Thunder Ansel announcement](https://warthunder.com/en/news/4360-competition-nvidia-ansel-in-war-thunder-and-a-competition-a-new-look-en/)
 
-T07 初版试验：复制截图中的 F-84G 九机 v03，在 `missionSetTimeSpeed.speed=0` 前插入3秒 wait，其余配置不变。项目脚本 `experiments/T07_replay_capture/generate.py`；任务显示名 `WarLens F-84G 9x REPLAY CAPTURE v01`。用现有 scene.py install 安装生成包。该任务尚待用户验证录像时长、可播放帧和 Ansel 可用性。
+The first T07 experiment copied the F-84G nine-aircraft v03 configuration shown in the screenshot and added a three-second wait before `missionSetTimeSpeed.speed=0`. It preserved the rest of the configuration. Generate it with `experiments/T07_replay_capture/generate.py` and install with `scene.py install`. The mission is named `WarLens F-84G 9x REPLAY CAPTURE v01`. Replay duration, playable frames, and Ansel availability are still awaiting player verification.
 
-手动查看：运行任务、等待现实时间约8秒、正常退出保存录像；打开新录像，确认时长大于0，再暂停最初0.1～0.5秒的合适画面，尝试 Alt+F2（或用户自己的照片模式按键）。三秒正常模拟时飞机会下落/改变姿态，不保证这段时间刚性运动，优先使用早期帧。旧0秒录像不做原地修补。
+To test manually, run the mission, wait about eight seconds in real time, and exit normally to save the replay. Open the new replay and verify that its duration is greater than zero. Pause at a useful frame within about 0.1 to 0.5 seconds and try Alt+F2 or the player's photo-mode shortcut. The aircraft may fall or change attitude during the three seconds of normal simulation. Early frames are the preferred starting point for this test. Preserve existing zero-second replay files.
 
-将静态预览与录像采集视为两种流程；只有用户需要录像/照片模式时选采集试验，不能为修录像破坏已有静态预览任务。未来需要保持正常时钟又锁定物体的方案，须另行验证，不把三秒延迟当作完成所有录制需求。
+Use the capture experiment when a replay or photo-mode result is part of the request. Preserve the accepted static preview when experimenting with recording. A working clock with locked objects needs separate verification beyond the three-second delay.
 
-## V01 构图失败与 V02 跟随
+## V01 framing failure and V02 tracking
 
-用户连续截图显示 V01 录制时编队整体放大、上移并裁切，要求时间推进时主体相对画面保持稳定。此前“优先抢早期帧”不满足该要求，不再作为构图锁定方案。
+The player's V01 screenshots showed the formation growing, moving up, and being cropped as the replay progressed. The player asked for stable framing while simulation time advances. Early-frame selection was insufficient for that requirement.
 
-检查任务发现相机指向固定 Point `warlens_t06_center`，九机则在零初速下继续受物理影响。整体下落且接近下方相机是与截图一致的解释，未测量逐架轨迹。
+V01 pointed the camera at the fixed Point `warlens_t06_center` while the nine aircraft continued to respond to physics with zero initial speed. Formation descent toward the lower camera is consistent with the screenshots. Individual flight paths were not measured.
 
-V02 只把 flat 相机的 target 和 second_target 改为恰在编队初始质心的中间飞机 `warlens_t06_slot_05`，保留偏移 `[0,-125,0]`、FOV45、九机配置、三秒正常模拟及随后冻结。意图让相机随共同平移保持相对距离，不再对准不动的区域。生成脚本 `experiments/T07_replay_capture/generate_tracking.py`；显示名称 `WarLens F-84G 9x REPLAY TRACK CENTER v02`。
+V02 changed the `flat` camera's `target` and `second_target` to the middle aircraft `warlens_t06_slot_05`, which starts at the formation centroid. The offset `[0,-125,0]`, FOV 45, nine-aircraft setup, three seconds of normal simulation, and subsequent freeze were retained. The tracking target is intended to let the camera follow common translation. Generate it with `experiments/T07_replay_capture/generate_tracking.py`. Its display name is `WarLens F-84G 9x REPLAY TRACK CENTER v02`.
 
-仍待验证：整个三秒内九机画面位置和大小是否稳定、是否有单架姿态/位置差异、录像是否可播放以及 Ansel 是否可用。绑定中心飞机只能补偿共同运动，不能声称解决所有单位的独立运动。不要在用户确认前标记稳定录像通过。
+Verify whether the nine aircraft retain their on-screen positions and sizes over the full three seconds, whether any aircraft changes attitude or position relative to the others, whether the replay is playable, and whether Ansel is available. Tracking the center aircraft only compensates for the motion shared with that target. Record a stable replay as accepted only after the player confirms it.
 
-## T19 F-5E v06 手动触发发射瞬间摄影
+## T19 F-5E v06 manual launch photography
 
-2026-12-09（Asia/Shanghai），用户实机验收 `WarLens Taiwan F-5E NATIVE CAPTURE v06` 并要求保留。任务以玩家驾驶视角和正常游戏时间开始。用户手动发射后，任务检测游戏里的离架弹体，自动切跟机侧镜并定格。验收截图同时可见近侧 AGM-65B、原生尾焰及机身受光。
+On 2026-12-09 (Asia/Shanghai), the player accepted `WarLens Taiwan F-5E NATIVE CAPTURE v06` in-game and requested that it be retained. The mission starts in the player's flying view with normal game time. After a manual launch, the mission detects the separated in-game missile, cuts automatically to a tracking side camera, and freezes the scene. The acceptance screenshot shows the near-side AGM-65B, native exhaust, and aircraft lighting in the same frame.
 
-- 复用入口为 `experiments/T19_f5e_photo/native_capture_v06.py`，项目 `.venv` 执行。此版本依赖 v03 的 F-5E 派生单位和挂载预设。生成命令、查看步骤和本机环境见 [T19 v06 验收记录](../../../../experiments/T19_f5e_photo/RESULTS-v06.md)。
-- 任务使用 `unitWhenStatus.hasMissilesInWorld`，检测周期参数 0.02 秒。切镜使用以飞机为双目标的 `flat` 相机，等待参数 0.04 秒后冻结。这些是已验收组合的配置值，实际响应延迟未测量。复用该组合前核对本机 CDK schema。
-- 使用游戏原生弹体与尾焰。v04/v05 的独立道具版本只验证了固定尾焰，弹体没有显示。对原照再拟合时，优先检查定格时的机身角度、弹体位置和尾焰方向。
-- 验收范围限于 T19 v06 的手动触发、自动切镜和可截图定格。开场自动播放、自动保存截图、可播放录像、其他弹种及原照精确复刻均待验证。实机证据在项目忽略目录 `outputs/warlens_f5e_taiwan_photo_v06/accepted_game_feedback.jpg`。
+- Run `experiments/T19_f5e_photo/native_capture_v06.py` with the project `.venv`. This variant needs the F-5E derived from v03 and its loadout preset. Setup details are in the local record `experiments/T19_f5e_photo/RESULTS-v06.md`.
+- The mission uses `unitWhenStatus.hasMissilesInWorld` with a configured polling interval of 0.02 seconds. It cuts to a `flat` camera with both targets set to the airplane and freezes after a configured 0.04-second wait. The actual response delay was not measured. Verify the installed CDK schema before reusing this combination.
+- Use the game's native missile and exhaust. The standalone prop tests in v04 and v05 showed the fixed exhaust effect and did not display the missile. When refining the photo match, check the aircraft angle, missile position, and exhaust direction in the frozen image first.
+- Acceptance covers manual triggering, the automatic camera cut, and a frozen frame suitable for manual capture in T19 v06. Opening playback, automatic screenshots, playable replays, other ordnance, and an exact reference-photo match still need verification. The in-game evidence is at `outputs/warlens_f5e_taiwan_photo_v06/accepted_game_feedback.jpg`, an ignored path.
 
-## T19 自动投放与原生发射定格
+## T19 automatic release and native launch freeze
 
-T19 v10 是台湾 F-5E 原照场景的实机验收基线。进入本地自定义任务后由侧镜自动开场，左外翼原生 AGM-65B 离架，中线副油箱和右翼摄影挂件留在机上。右翼使用原挂架和原生弹体外观，实际是油箱类别的静态挂件，关闭该挂件的自动抛弃选项。需要拍这张照片时，从 v10 或用户验收后的涂装派生版继续。需要保留玩家手动发射的摄影功能时沿用 v06。
+T19 v10 is the accepted in-game baseline for the Taiwanese F-5E reference photo. The local custom mission opens automatically on the side camera. The left outboard native AGM-65B separates while the centerline fuel tank and the right-wing photography prop remain attached. The right-wing prop uses the original pylon and native missile appearance, with a static tank-class unit and its automatic jettison option disabled. Use v10 or a subsequent player-accepted skin variant for this photo. Use v06 when the player needs to trigger the launch manually.
 
-| 实测配置 | 结果与用途 |
+| Tested setup | Result and use |
 | --- | --- |
-| v04/v05 独立摆放弹体并播放尾焰 | 固定尾焰能显示，弹体未显示。v05 的 `structures` 加载器即使设置关闭碰撞仍请求 `us_agm_65b_collision`，本机未找到该资源。拍动态尾焰应优先用游戏原生离架效果。 |
-| v07 `unitSetProperties.controls.weaponTriggers` | F-5E 的 AGM-65B 未离架。之后用相同信号测试普通 Mk 82，挂弹也没有离架。失败原因仍有脚本控制路径与游戏释放条件两类，不能仅归因于电视锁定。 |
-| Mk 82 专用动作对照、v08 AGM-65B | `unitDropAmmo` 在 T19 的 Mk 82 对照中实现自动投放，在 v08 让两枚 AGM-65B 均离架。动作作用于单位，实测组合没有可选择左右挂点的入口。 |
-| v09/v10 单枚左翼摄影 | v09 只挂左翼原生弹和中线油箱，用户确认自动发射通过。v10 在此基础上补右翼摄影挂件，用户确认整体画面通过。 |
+| v04/v05 standalone missile placement and exhaust | The fixed exhaust displayed, and the missile did not. The v05 `structures` loader still requested `us_agm_65b_collision` with collision disabled. That resource was unavailable locally. Use the native release effect for moving exhaust. |
+| v07 `unitSetProperties.controls.weaponTriggers` | The AGM-65B did not release. A standard Mk 82 tested with the same signal also remained attached. Both the control path and in-game release conditions remain possible factors. |
+| Mk 82 release-action comparison and AGM-65B v08 | `unitDropAmmo` automatically released the Mk 82 in the comparison mission and both AGM-65Bs in v08. The action applies to the unit. The tested setup exposed no way to select the left or right pylon individually. |
+| v09/v10 single left-wing release | The player verified automatic release in v09 with one native left-wing missile and a centerline tank. The player accepted the overall v10 composition after the right-wing prop was added. |
 
-- 开场用跟机 `flat` 侧镜，模拟时钟保持正常。离架条件采用本机 CDK schema 的 `hasMissilesInWorld` 或 `hasBombsInWorld`，先确认物体出现再定格。v10 的开场等待 0.18 秒、检测周期 0.02 秒、检测后等待 0.20 秒和四秒超时均是任务配置值，随构图独立调校。超时分支应留下可辨识的状态并结束飞行等待。
-- 对新机型或挂载，分别核对挂架、独立弹体和原生特效。回放可补充确认离架事件与定格时序。v08 两条发射相关记录同在 0.163 秒，现有回放没有显示可供单发定格的间隔。冻结一帧供手动截图、自动落盘截图及完整录像分别验收。
-- 复用入口与证据见 [Mk 82 对照](../../../../experiments/T19_f5e_photo/RESULTS-bomb-drop-test.md)、[v08 回放核对](../../../../experiments/T19_f5e_photo/RESULTS-v08.md#后续回放核对)、[v09 单发](../../../../experiments/T19_f5e_photo/RESULTS-v09.md) 和 [v10 验收](../../../../experiments/T19_f5e_photo/RESULTS-v10.md#实机验收)。
+- Start with a tracking `flat` side camera and normal simulation time. Use the local CDK schema's `hasMissilesInWorld` or `hasBombsInWorld` release condition to confirm that the object exists before freezing. V10's opening wait of 0.18 seconds, polling interval of 0.02 seconds, post-detection wait of 0.20 seconds, and four-second timeout are mission settings. Tune them for the composition. On timeout, leave an identifiable status and end the wait.
+- For new aircraft or loadouts, verify the pylon, separated object, and native effects separately. Replays can corroborate release and freeze timing. In the v08 replay, both release-related events fell at 0.163 seconds, with no interval shown for freezing a single release. Verify a frozen frame for manual capture, automatic capture to disk, and full replay separately.
+- The local experiment directory `experiments/T19_f5e_photo/` contains `RESULTS-bomb-drop-test.md`, `RESULTS-v08.md`, `RESULTS-v09.md`, and `RESULTS-v10.md`.

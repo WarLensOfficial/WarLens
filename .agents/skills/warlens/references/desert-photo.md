@@ -1,28 +1,28 @@
-# 沙漠混合五机照片：T14经验与通过基线
+# T14 desert mixed-formation photo and accepted baseline
 
-用于复用T14、检查低空地形净空，或在用户认可布局后修正翼面/垂尾观察角。先读 [photo-composition.md](photo-composition.md) 的诊断与验收规则。下列数值属于本机实例，不是通用沙漠、相机或机体坐标默认值。
+Use this reference to build on T14, check terrain clearance for a low-altitude scene, or correct the view of the wings and vertical tails after the player accepts the layout. Read the diagnostic and acceptance guidance in [Photo composition](photo-composition.md). The values below belong to this local example.
 
-## 当前首选与证据
+## Preferred version and evidence
 
-2026-12-06，用户明确确认“可以，空间关系正确”。首选任务为 `warlens_desert_f15_f16_photo5_v07`，显示名 `WarLens DESERT F-15 F-16 5x SIDE ANGLE v07`。
+On 2026-12-06, the player confirmed that the spatial relationships were correct. The preferred mission is `warlens_desert_f15_f16_photo5_v07`, with the display name `WarLens DESERT F-15 F-16 5x SIDE ANGLE v07`.
 
-**通过范围仅为该组合的五机空间关系与侧视角布局。** 不含准确历史型号/机号、涂装、挂载、地形复原、烟柱、光照色调、录像或NVIDIA照片模式。新机型、坐标和机位组合仍需实测。
+Acceptance covers the five aircraft's spatial relationships and the side-view layout. Historical variants, aircraft numbers, paint schemes, loadout, terrain recreation, smoke columns, lighting and color, replay, and NVIDIA photo mode still need independent verification. New aircraft, positions, and camera combinations require in-game testing.
 
-证据入口（相对项目根）：
+Evidence paths are relative to the project root.
 
-- `experiments/T14_desert_mixed5/preferred_baseline.json`：当前首选及范围；优先于旧候选的生成时说明。
-- `outputs/warlens_desert_f15_f16_photo5_v07/scene.json`：参数、BLK/CSV哈希和用户明确pass原文。读取最新feedback，不把生成时的“待验证”说明当成最终状态。
-- `experiments/T14_desert_mixed5/generate_v07.py`、`RESULTS-v07.md`：可追溯生成逻辑、输入截图及迭代记录。生成器使用唯一名称，重跑前核对既有输出，勿覆盖通过包。
+- `experiments/T14_desert_mixed5/preferred_baseline.json` records the current baseline and acceptance scope. Use it in preference to candidate notes written at generation time.
+- `outputs/warlens_desert_f15_f16_photo5_v07/scene.json` records parameters, BLK and CSV hashes, and the player's explicit pass. Read the latest `feedback` entry for the result.
+- `experiments/T14_desert_mixed5/generate_v07.py` and `RESULTS-v07.md` document generation, input screenshots, and iterations. The generator uses a unique name. Check existing output before rerunning and preserve the accepted package.
 
-本轮文件检查的客户端2.61.0.64；CDK revision沿用此前记录 `c8315eb735bdb49d8412c8dae8da3665ee6c2eb0`，未再次独立测量。用户截图未显示版本；助手未启动或操作战争雷霆。
+The file checks used client 2.61.0.64. The CDK revision `c8315eb735bdb49d8412c8dae8da3665ee6c2eb0` came from earlier records and was not independently checked again. The player's screenshot did not show the version. The assistant did not launch or operate War Thunder.
 
-## 可复用的最终组合
+## Reusable final configuration
 
-西奈地图 `levels/avg_egypt_sinai.bin`，Day/hazy；两架 `f_15e`、一架 `f_15a`、两架 `f_16a_block_10`。五个独立count=1单位、一名玩家、AI关闭、NONE任务、初速0与时间倍率0，继承已验收静态摆拍结构。默认skin和模板挂载选择不代表历史外观准确或空载。
+The map is Sinai `levels/avg_egypt_sinai.bin` with Day / hazy. The aircraft are two `f_15e`, one `f_15a`, and two `f_16a_block_10`. The accepted static setup uses five independent `count=1` units, one player, AI off, `NONE` tasks, zero initial speed, and zero simulation time speed. The game and template supply the default skin and loadout. Historical appearance and an empty loadout were not verified.
 
-各机身份旋转矩阵保持水平，位置为世界坐标：
+All aircraft are level with identity rotation. Positions below are world coordinates.
 
-| 单位 | 机型 | X | Y | Z |
+| Unit | Aircraft | X | Y | Z |
 |---|---|---:|---:|---:|
 | armada_01 | f_15e | 15.166428224 | 1064.750410634 | 68.801437891 |
 | warlens_t14_f16_near | f_16a_block_10 | 8.826060823 | 1067.421542594 | 96.240460712 |
@@ -30,38 +30,38 @@
 | warlens_t14_f15_light | f_15a | 6.311882713 | 1062.960103219 | -13.771153331 |
 | warlens_t14_f16_far | f_16a_block_10 | -7.007340117 | 1064.949795329 | -45.545438085 |
 
-flat双目标均为Point区域 `[15,1071,65]`；偏移 `[23.506622214,14,148.193922656]`；FOV参数22；名义眼点约 `[38.506622214,1085,213.193922656]`。约5.33°是偏移向量对目标的几何俯角，不是实测镜头俯角，也不是原照片测量结果。
+Both `flat` camera targets are the Point area `[15,1071,65]`. The offset is `[23.506622214,14,148.193922656]`, the FOV parameter is 22, and the nominal eye point is about `[38.506622214,1085,213.193922656]`. About 5.33 degrees is the geometric depression angle from the offset vector to the target. The actual camera and source-photo angles were not measured.
 
-## 地形失败：先排除地下配置
+## Terrain failure and clearance checks
 
-V01飞机世界Y约566—575、目标Y550、名义相机Y600。已有CDK日志实际上记录该地图地形 `minH=409(real=618.034) maxH=921(real=919.773)`；未核对它就安装导致用户只见近处沙土地表。V02将机群和目标整体上移500米后，用户截图确认五机出现。这支持地下配置诊断，但未测量客户端对地下相机/单位的处理机制。
+In V01, the aircraft world Y values were about 566–575, target Y was 550, and nominal camera Y was 600. A CDK log already gave the terrain range as `minH=409(real=618.034) maxH=921(real=919.773)`. V01 was installed before that record was checked and the player saw only nearby sand. V02 raised the formation and target by 500 m, and the player's screenshot showed all five aircraft. This supports the underground-placement diagnosis. Client behavior for underground units or cameras was not directly measured.
 
-复用经验是核对**本地图、本区域**高度，不是把500米作为通用修正量。地图整体min/max可用于初筛；它不是相机与每个单位处的精确地表采样，日志整数与real值也不应混为一谈。图像看到沙地不等于低空或地面Y=0。
+Check heights for the actual map and area. For initial screening, use map-wide minimum and maximum elevations and distinguish the integer and `real` values in the log. Verify local surface height near each aircraft and the camera before choosing a correction. Sand in the frame is insufficient to establish low altitude or ground Y equal to zero.
 
-## 观察角与布局要分别校正
+## Calibrate viewing angle and layout separately
 
-- V03拉远相机、移动目标，解决明显裁切；V04调整各机深度和位置，用户认可布局并要求稍低机位。远机大小比不能单靠改FOV修正。
-- V05仅把flat偏移Y从34降至31；V06再对几架飞机作小幅高度修正，仍未得到用户确认。两轮无明确改善后停止该路线，确认用户指的是“看飞机的角度（机翼、尾翼露出不同）”，不是继续猜测相邻间距。
-- V07从当时首选V04派生，将名义相机俯角从约13°改至约5.33°，保留方位、眼点到目标距离、FOV及飞机水平姿态；同步补偿位置后获得空间关系验收。不能据此推断所有照片都应使用低俯角或这些数值。
+- V03 moved the camera farther back and moved the target to resolve obvious clipping. V04 revised depth and positions. The player accepted the layout and asked for a slightly lower viewpoint. To correct the relative sizes of distant aircraft, check depth as well as FOV.
+- V05 lowered only the Y value of the `flat` offset, from 34 to 31. V06 adjusted a few aircraft heights slightly. Neither was accepted. After two rounds without clear improvement, the player clarified that the issue was the angle at which the wings and tails were seen. Spacing was already acceptable.
+- V07 used the preferred V04 as its base and reduced the nominal depression angle from about 13 degrees to about 5.33 degrees while preserving azimuth, eye-to-target distance, FOV, and level aircraft attitudes. Compensating for the positions at the same time produced the spatial relationship the player accepted. Use photo evidence to choose the angle for other scenes.
 
-照片拟合时每次重新确认有效画幅。早期游戏截图有上下黑边，后续截图没有同样的黑边；不能固定扣除80px。3:2原照与宽屏截图应按明确裁切或飞机长度、关键点间隔比较。机身中点人工估计、透视深度和FOV约定均要标为假设，不报告不存在的轮廓检测或精度评分。
+Check the usable frame for every capture. Early game screenshots had black bars at the top and bottom. Later images did not have the same bars, so a fixed 80 px deduction is inappropriate. Compare the 3:2 source photo to the widescreen screenshot through an explicit crop or through aircraft lengths and landmark spacings. Record manually estimated fuselage centers, perspective depth, and FOV conventions as assumptions. Report only actual outline detections and measured scores.
 
-## 保留点布局的机位补偿方法与代价
+## Camera compensation for preserving point layout
 
-本例无固定高度约束，用户已获告知补偿会改变高度，因此采用以下数值辅助，具体实现在generate_v07.py：
+This example had no fixed-altitude constraint, and the player had been told that compensation would change heights. The generator `generate_v07.py` uses the following geometric aid.
 
-1. 设目标T、旧/新眼点E和水平世界上向量，分别构造归一化forward、right、up正交基B。
-2. 将旧位置相对T的向量p−T分解到旧基；用相同分量在新基重建：`p_new = T + B_new * transpose(B_old) * (p_old − T)`（这里B以基向量为列）。
-3. 在保持眼点到T距离的条件下，检查旧/新名义相机空间点坐标、深度及逆向编辑的一致性。仅改变单位平移，不连带旋转其姿态。
+1. Given target T, old and new eye points E, and the world up direction, construct an orthonormal forward, right, and up basis B for each camera.
+2. Express the original position relative to T in the old basis and rebuild it in the new basis using the same components. Use `p_new = T + B_new * transpose(B_old) * (p_old − T)`, with basis vectors as the columns of B.
+3. Keep the eye-to-target distance fixed and check the nominal camera-space point coordinates, depth, and inverse edit for consistency. Translate the units while preserving their attitudes.
 
-这会改变飞机世界高度和相对地面位置。若用户要求每机固定海拔或离地高度，不可默默使用此方法；应优先保留约束，解释无法同时完全保持投影的取舍。全机姿态一起旋转会改变翼面和地面关系，不能当作同一种补偿。
+This changes world altitude and position relative to the terrain. If the player specifies a fixed altitude or height above ground for each aircraft, prioritize that constraint and explain how it limits exact projection matching. Rotating all attitudes would change how the wings relate to the ground and requires a separate decision.
 
-这些检查仅证明所采用的点投影数学关系，不包含机体外形、翼尖/油箱、实际flat镜头、遮挡或截图裁切。只有该V07组合经过用户空间关系验收，通用编辑器/游戏FOV对应与自动构图链路仍未建立。
+The calculation checks projected points. The aircraft outlines, tips, fuel tanks, actual `flat` camera behavior, occlusion, and cropping still require visual checks. The player accepted the spatial relationships for V07. General editor-to-game FOV correspondence and automatic composition remain unestablished.
 
-## CDK、烟火与运行环境的边界
+## CDK, visual effects, and environment limits
 
-T14隔离CDK使用 `f_1*.blk` 索引时，对三种机型均报Wrong unit/empty class。不要称为CDK预览通过，也不应因此否定客户端机型ID：后续用户截图确实显示五机，且最终空间关系通过。T13原生F-84G的成功索引不自动推广到F-15/F-16；不使用CDK可能清空机型的autosave覆盖正式任务。
+The isolated T14 CDK instance used a `f_1*.blk` index and reported `Wrong unit` or `empty class` for all three aircraft types. The editor preview failed. Later in-game screenshots showed all five aircraft, and the player accepted the spatial relationships. T13's successful native F-84G index does not establish F-15/F-16 indexing support. Preserve the source mission if an editor autosave loses its unit types.
 
-`unitPlayEffect`字段由本机scheme核对，`fire_ground_black_fx`、`smoke_ground_black_fx`有CDK参考名称依据，但本包烟火区域Y仍为0，低于该地图记录的地形；立即冻结后的粒子生长也未验证。**效果动作存在、名称有来源，不等于烟柱已显示。** 后续从V07只做烟火实验，先定位真实地表并单独验证生长/冻结，不改动已通过的机位与空间关系。
+The local scheme lists `unitPlayEffect`, and the CDK reference has names for `fire_ground_black_fx` and `smoke_ground_black_fx`. The T14 package places the effect region at Y=0, below the recorded terrain. Particle growth after an immediate freeze remains unverified. Use V07 for a dedicated smoke or fire variant, locate the actual terrain surface, test particle growth and freezing separately, and preserve the accepted camera and spatial relationships.
 
-本次宿主升级曾使项目.venv指向不存在的Python。先检查pyvenv.cfg与当前已安装解释器路径，保留原配置，在同版本兼容且确有依据时修复；不把某次宿主绝对路径写成技能默认值。JSON/Markdown显式使用UTF-8读写；避免中文反馈经系统默认编码变成乱码。依赖、原图、日志、缓存与输出媒体留在忽略目录。
+A host upgrade left the project `.venv` pointing to an unavailable Python interpreter. Check `pyvenv.cfg` and the installed interpreter paths. Preserve the old configuration and repair it only where version compatibility is established. Avoid turning a host-specific absolute path into a skill default. Read and write JSON and Markdown explicitly in UTF-8 so feedback text retains its original characters. Keep dependencies, source photos, logs, caches, and generated media in ignored directories.

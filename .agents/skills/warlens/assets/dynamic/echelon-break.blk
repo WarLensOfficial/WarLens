@@ -1,0 +1,1649 @@
+selected_tag:t=""
+bin_dump_file:t=""
+
+mission_settings{
+  atmosphere{
+    pressure:r=760
+    temperature:r=15
+  }
+
+  stars{
+    latitude:r=48
+    longitude:r=44
+    year:i=1940
+    month:i=1
+    day:i=15
+    time:r=12
+  }
+
+  player{
+    army:i=1
+    wing:t="armada_01"
+  }
+
+  player_teamB{
+    army:i=2
+  }
+
+  mission{
+    name:t="warlens_f16cm_echelon_left_break_ocean_v17"
+    level:t="levels/water.bin"
+    type:t="singleMission"
+    restoreType:t="attempts"
+    optionalTakeOff:b=no
+    campaign:t="UserMissions"
+    environment:t="Day"
+    weather:t="clear"
+    missionDebriefing:t=""
+    missionBriefing:t=""
+    difficulty:t="arcade"
+    unlockGUID:t=""
+
+    tags{
+    }
+
+    missionType{
+      _Dom:b=no
+      _Conq:b=no
+      _CnvA:b=no
+      _CnvB:b=no
+      _ArtDA:b=no
+      _ArtDB:b=no
+      _Bttl:b=no
+      _DBttlA:b=no
+      _DBttlB:b=no
+      _Bto:b=no
+      _Flc:b=no
+      _v1_race_straight:b=no
+      _v1_race_inverted:b=no
+      _v2_race_straight:b=no
+      _v2_race_inverted:b=no
+      _Conq1:b=no
+      _Conq2:b=no
+      _Conq3:b=no
+      _Conq4:b=no
+      _Conq5:b=no
+      _Conq6:b=no
+    }
+  }
+
+  spectator_points{
+  }
+
+  cover_points{
+  }
+
+  aiParams{
+    aiEffectivenessViscosity:r=90
+    effectivenessDistances:p2=2500, 7000
+  }
+}
+
+imports{
+}
+
+triggers{
+  isCategory:b=yes
+  is_enabled:b=yes
+  warlens_flat_camera{
+    is_enabled:b=yes
+    props{
+      actionsType:t="PERFORM_ONE_BY_ONE"
+      conditionsType:t="ALL"
+      enableAfterComplete:b=no
+    }
+    events{ periodicEvent{ time:r=0.05 } }
+    conditions{
+      unitWhenStatus{
+        object:t="warlens_t21_slot_01"
+        object_type:t="isAlive"
+        check_objects:t="all"
+      }
+      unitWhenStatus{
+        object:t="warlens_t21_slot_02"
+        object_type:t="isAlive"
+        check_objects:t="all"
+      }
+      unitWhenStatus{
+        object:t="warlens_t21_slot_03"
+        object_type:t="isAlive"
+        check_objects:t="all"
+      }
+      unitWhenStatus{
+        object:t="warlens_t21_slot_04"
+        object_type:t="isAlive"
+        check_objects:t="all"
+      }
+      unitWhenStatus{
+        object:t="warlens_t21_camera_plane"
+        object_type:t="isAlive"
+        check_objects:t="all"
+      }
+    }
+    actions{
+      unitMoveTo{
+        object:t="warlens_t21_slot_01"
+        target:t="warlens_t21_slot_01_end"
+        target_type:t="any"
+        move_type:t="move"
+        speed:r=800
+      }
+      unitMoveTo{
+        object:t="warlens_t21_slot_02"
+        target:t="warlens_t21_slot_02_end"
+        target_type:t="any"
+        move_type:t="move"
+        speed:r=800
+      }
+      unitMoveTo{
+        object:t="warlens_t21_slot_03"
+        target:t="warlens_t21_slot_03_end"
+        target_type:t="any"
+        move_type:t="move"
+        speed:r=800
+      }
+      unitMoveTo{
+        object:t="warlens_t21_slot_04"
+        target:t="warlens_t21_slot_04_end"
+        target_type:t="any"
+        move_type:t="move"
+        speed:r=800
+      }
+      unitMoveTo{
+        object:t="warlens_t21_camera_plane"
+        target:t="warlens_t21_camera_plane_end"
+        target_type:t="any"
+        move_type:t="move"
+        speed:r=800
+      }
+      missionStartCutscene{
+        target:t="warlens_t21_camera_plane"
+        second_target:t="warlens_t21_camera_plane"
+        duration:r=38
+        camera_type:t="flat_linear"
+        linear_relative:b=yes
+        linear_eye:p3=0, 5, 9
+        linear_at:p3=81, -40, 187
+        linear_eye_vel:p3=0, 0, 0
+        linear_at_vel:p3=0, 0, 0
+        linear_eye_accel:r=0
+        linear_at_accel:r=0
+        direction_amp:r=0
+        frequency:r=0
+        constant_fov:r=58
+        zoom:r=1
+        shake_mult:r=0
+        shake_accel:r=0
+        fov_accel:r=0
+        resetCamera:b=yes
+        mustHaveGui:b=no
+        delayPlayer:b=no
+      }
+      wait{ time:r=8 }
+      unitSetProperties{
+        object:t="warlens_t21_slot_04"
+        object_type:t="isAlive"
+        aiEnabled:b=no
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="power"
+        value:r=1
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="rudder"
+        value:r=0
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="ailerons"
+        value:r=-0.82
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="elevator"
+        value:r=0
+        force:b=yes
+      }
+      wait{ time:r=0.45 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="ailerons"
+        value:r=-0.62
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="elevator"
+        value:r=0.25
+        force:b=yes
+      }
+      wait{ time:r=0.35 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="ailerons"
+        value:r=-0.25
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="elevator"
+        value:r=0.55
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="ailerons"
+        value:r=-0.19
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="elevator"
+        value:r=0.55
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="ailerons"
+        value:r=-0.145
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="elevator"
+        value:r=0.55
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="ailerons"
+        value:r=-0.115
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="elevator"
+        value:r=0.55
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="ailerons"
+        value:r=-0.09
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="elevator"
+        value:r=0.55
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="ailerons"
+        value:r=-0.065
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="elevator"
+        value:r=0.55
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="ailerons"
+        value:r=-0.045
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="elevator"
+        value:r=0.55
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="ailerons"
+        value:r=-0.03
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="elevator"
+        value:r=0.8
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="ailerons"
+        value:r=-0.018
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="elevator"
+        value:r=0.8
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="ailerons"
+        value:r=-0.009
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="elevator"
+        value:r=0.8
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="ailerons"
+        value:r=-0.003
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="elevator"
+        value:r=0.8
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="ailerons"
+        value:r=0
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="elevator"
+        value:r=0.8
+        force:b=yes
+      }
+      wait{ time:r=0.15 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="ailerons"
+        value:r=0
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="elevator"
+        value:r=1
+        force:b=yes
+      }
+      wait{ time:r=2.5 }
+      unitSetProperties{
+        object:t="warlens_t21_slot_03"
+        object_type:t="isAlive"
+        aiEnabled:b=no
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="power"
+        value:r=1
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="rudder"
+        value:r=0
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="ailerons"
+        value:r=-0.82
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="elevator"
+        value:r=0
+        force:b=yes
+      }
+      wait{ time:r=0.45 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="ailerons"
+        value:r=-0.62
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="elevator"
+        value:r=0.25
+        force:b=yes
+      }
+      wait{ time:r=0.35 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="ailerons"
+        value:r=-0.25
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="elevator"
+        value:r=0.55
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="ailerons"
+        value:r=-0.19
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="elevator"
+        value:r=0.55
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="ailerons"
+        value:r=-0.145
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="elevator"
+        value:r=0.55
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="ailerons"
+        value:r=-0.115
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="elevator"
+        value:r=0.55
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="ailerons"
+        value:r=-0.09
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="elevator"
+        value:r=0.55
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="ailerons"
+        value:r=-0.065
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="elevator"
+        value:r=0.55
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="ailerons"
+        value:r=-0.045
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="elevator"
+        value:r=0.55
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="ailerons"
+        value:r=-0.03
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="elevator"
+        value:r=0.8
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="ailerons"
+        value:r=-0.018
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="elevator"
+        value:r=0.8
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="ailerons"
+        value:r=-0.009
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="elevator"
+        value:r=0.8
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="ailerons"
+        value:r=-0.003
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="elevator"
+        value:r=0.8
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="ailerons"
+        value:r=0
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="elevator"
+        value:r=0.8
+        force:b=yes
+      }
+      wait{ time:r=0.1 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="ailerons"
+        value:r=0.12
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="elevator"
+        value:r=0.7
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="ailerons"
+        value:r=0
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="elevator"
+        value:r=1
+        force:b=yes
+      }
+      wait{ time:r=0.4 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="ailerons"
+        value:r=0.39
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="elevator"
+        value:r=0.45
+        force:b=yes
+      }
+      wait{ time:r=0.55 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="ailerons"
+        value:r=0.39
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="elevator"
+        value:r=0.22
+        force:b=yes
+      }
+      wait{ time:r=0.6 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="ailerons"
+        value:r=0.15
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="elevator"
+        value:r=0.12
+        force:b=yes
+      }
+      wait{ time:r=0.45 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="ailerons"
+        value:r=0
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_04"
+        controls:t="elevator"
+        value:r=0.06
+        force:b=yes
+      }
+      wait{ time:r=0.5 }
+      unitSetProperties{
+        object:t="warlens_t21_slot_02"
+        object_type:t="isAlive"
+        aiEnabled:b=no
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="power"
+        value:r=1
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="rudder"
+        value:r=0
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="ailerons"
+        value:r=-0.82
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="elevator"
+        value:r=0
+        force:b=yes
+      }
+      wait{ time:r=0.45 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="ailerons"
+        value:r=-0.62
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="elevator"
+        value:r=0.25
+        force:b=yes
+      }
+      wait{ time:r=0.35 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="ailerons"
+        value:r=-0.25
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="elevator"
+        value:r=0.55
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="ailerons"
+        value:r=-0.19
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="elevator"
+        value:r=0.55
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="ailerons"
+        value:r=-0.145
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="elevator"
+        value:r=0.55
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="ailerons"
+        value:r=-0.115
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="elevator"
+        value:r=0.55
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="ailerons"
+        value:r=-0.09
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="elevator"
+        value:r=0.55
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="ailerons"
+        value:r=-0.065
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="elevator"
+        value:r=0.55
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="ailerons"
+        value:r=-0.045
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="elevator"
+        value:r=0.55
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="ailerons"
+        value:r=-0.03
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="elevator"
+        value:r=0.8
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="ailerons"
+        value:r=-0.018
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="elevator"
+        value:r=0.8
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="ailerons"
+        value:r=-0.009
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="elevator"
+        value:r=0.8
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="ailerons"
+        value:r=-0.003
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="elevator"
+        value:r=0.8
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="ailerons"
+        value:r=0
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="elevator"
+        value:r=0.8
+        force:b=yes
+      }
+      wait{ time:r=0.1 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="ailerons"
+        value:r=0.12
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="elevator"
+        value:r=0.7
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="ailerons"
+        value:r=0
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="elevator"
+        value:r=1
+        force:b=yes
+      }
+      wait{ time:r=0.4 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="ailerons"
+        value:r=0.39
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="elevator"
+        value:r=0.45
+        force:b=yes
+      }
+      wait{ time:r=0.55 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="ailerons"
+        value:r=0.39
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="elevator"
+        value:r=0.22
+        force:b=yes
+      }
+      wait{ time:r=0.6 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="ailerons"
+        value:r=0.15
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="elevator"
+        value:r=0.12
+        force:b=yes
+      }
+      wait{ time:r=0.45 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="ailerons"
+        value:r=0
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_03"
+        controls:t="elevator"
+        value:r=0.06
+        force:b=yes
+      }
+      wait{ time:r=0.5 }
+      unitSetProperties{
+        object:t="warlens_t21_slot_01"
+        object_type:t="isAlive"
+        aiEnabled:b=no
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="power"
+        value:r=1
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="rudder"
+        value:r=0
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="ailerons"
+        value:r=-0.82
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="elevator"
+        value:r=0
+        force:b=yes
+      }
+      wait{ time:r=0.45 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="ailerons"
+        value:r=-0.62
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="elevator"
+        value:r=0.25
+        force:b=yes
+      }
+      wait{ time:r=0.35 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="ailerons"
+        value:r=-0.25
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="elevator"
+        value:r=0.55
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="ailerons"
+        value:r=-0.19
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="elevator"
+        value:r=0.55
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="ailerons"
+        value:r=-0.145
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="elevator"
+        value:r=0.55
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="ailerons"
+        value:r=-0.115
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="elevator"
+        value:r=0.55
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="ailerons"
+        value:r=-0.09
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="elevator"
+        value:r=0.55
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="ailerons"
+        value:r=-0.065
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="elevator"
+        value:r=0.55
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="ailerons"
+        value:r=-0.045
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="elevator"
+        value:r=0.55
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="ailerons"
+        value:r=-0.03
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="elevator"
+        value:r=0.8
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="ailerons"
+        value:r=-0.018
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="elevator"
+        value:r=0.8
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="ailerons"
+        value:r=-0.009
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="elevator"
+        value:r=0.8
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="ailerons"
+        value:r=-0.003
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="elevator"
+        value:r=0.8
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="ailerons"
+        value:r=0
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="elevator"
+        value:r=0.8
+        force:b=yes
+      }
+      wait{ time:r=0.1 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="ailerons"
+        value:r=0.12
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="elevator"
+        value:r=0.7
+        force:b=yes
+      }
+      wait{ time:r=0.05 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="ailerons"
+        value:r=0
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="elevator"
+        value:r=1
+        force:b=yes
+      }
+      wait{ time:r=0.4 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="ailerons"
+        value:r=0.39
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="elevator"
+        value:r=0.45
+        force:b=yes
+      }
+      wait{ time:r=0.55 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="ailerons"
+        value:r=0.39
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="elevator"
+        value:r=0.22
+        force:b=yes
+      }
+      wait{ time:r=0.6 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="ailerons"
+        value:r=0.15
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="elevator"
+        value:r=0.12
+        force:b=yes
+      }
+      wait{ time:r=0.45 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="ailerons"
+        value:r=0
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_02"
+        controls:t="elevator"
+        value:r=0.06
+        force:b=yes
+      }
+      wait{ time:r=1.95 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="ailerons"
+        value:r=0.12
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="elevator"
+        value:r=0.7
+        force:b=yes
+      }
+      wait{ time:r=0.45 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="ailerons"
+        value:r=0.39
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="elevator"
+        value:r=0.45
+        force:b=yes
+      }
+      wait{ time:r=0.55 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="ailerons"
+        value:r=0.39
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="elevator"
+        value:r=0.22
+        force:b=yes
+      }
+      wait{ time:r=0.6 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="ailerons"
+        value:r=0.15
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="elevator"
+        value:r=0.12
+        force:b=yes
+      }
+      wait{ time:r=0.45 }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="ailerons"
+        value:r=0
+        force:b=yes
+      }
+      unitSetControls{
+        objects:t="warlens_t21_slot_01"
+        controls:t="elevator"
+        value:r=0.06
+        force:b=yes
+      }
+    }
+  }
+}
+
+mission_objectives{
+  isCategory:b=yes
+  is_enabled:b=yes
+}
+
+variables{
+}
+
+dialogs{
+}
+
+airfields{
+}
+
+effects{
+}
+
+units{
+  armada{
+    name:t="armada_01"
+    tm:m=[[1, 0, 0] [0, 1, 0] [0, 0, 1] [-4500, 4000, 3500]]
+    unit_class:t="f_16c_block_50"
+    objLayer:i=1
+    closed_waypoints:b=no
+    isShipSpline:b=no
+    shipTurnRadius:r=100
+    weapons:t=""
+    bullets0:t=""
+    bullets1:t=""
+    bullets2:t=""
+    bullets3:t=""
+    bulletsCount0:i=0
+    bulletsCount1:i=0
+    bulletsCount2:i=0
+    bulletsCount3:i=0
+
+    props{
+      army:i=1
+      count:i=1
+      isDelayed:b=no
+      player:b=yes
+      free_distance:r=70
+      floating_distance:r=50
+      minimum_distance_to_earth:r=20
+      altLimit:r=10000
+      speed:r=800
+      fuel:r=50
+      attack_type:t="hold_fire"
+      skill:i=4
+
+      plane{
+        wing_formation:t="Diamond"
+        row_distances:r=3
+        col_distances:r=3
+        super_formation:t="Diamond"
+        super_row_distances:r=1.5
+        super_col_distances:r=1.5
+        ai_skill:t="NORMAL"
+        task:t="FLY_WAYPOINT"
+      }
+    }
+
+    way{
+    }
+  }
+
+  armada{
+    name:t="warlens_t21_camera_plane"
+    tm:m=[[1, 0, 0] [0, 1, 0] [0, 0, 1] [-144, 1423, -175]]
+    unit_class:t="f_16c_block_50"
+    objLayer:i=1
+    closed_waypoints:b=no
+    isShipSpline:b=no
+    shipTurnRadius:r=100
+    weapons:t=""
+    bullets0:t=""
+    bullets1:t=""
+    bullets2:t=""
+    bullets3:t=""
+    bulletsCount0:i=0
+    bulletsCount1:i=0
+    bulletsCount2:i=0
+    bulletsCount3:i=0
+
+    props{
+      army:i=1
+      count:i=1
+      isDelayed:b=no
+      player:b=no
+      free_distance:r=70
+      floating_distance:r=50
+      minimum_distance_to_earth:r=20
+      altLimit:r=10000
+      speed:r=800
+      fuel:r=50
+      attack_type:t="hold_fire"
+      skill:i=4
+
+      plane{
+        wing_formation:t="Diamond"
+        row_distances:r=3
+        col_distances:r=3
+        super_formation:t="Diamond"
+        super_row_distances:r=1.5
+        super_col_distances:r=1.5
+        ai_skill:t="NORMAL"
+        task:t="FLY_WAYPOINT"
+      }
+    }
+
+    way{
+    }
+  }
+
+  armada{
+    name:t="warlens_t21_slot_01"
+    tm:m=[[1, 0, 0] [0, 1, 0] [0, 0, 1] [-10, 1358, -40]]
+    unit_class:t="f_16c_block_50"
+    objLayer:i=1
+    closed_waypoints:b=no
+    isShipSpline:b=no
+    shipTurnRadius:r=100
+    weapons:t=""
+    bullets0:t=""
+    bullets1:t=""
+    bullets2:t=""
+    bullets3:t=""
+    bulletsCount0:i=0
+    bulletsCount1:i=0
+    bulletsCount2:i=0
+    bulletsCount3:i=0
+
+    props{
+      army:i=1
+      count:i=1
+      isDelayed:b=no
+      player:b=no
+      free_distance:r=70
+      floating_distance:r=50
+      minimum_distance_to_earth:r=20
+      altLimit:r=10000
+      speed:r=800
+      fuel:r=50
+      attack_type:t="hold_fire"
+      skill:i=4
+
+      plane{
+        wing_formation:t="Diamond"
+        row_distances:r=3
+        col_distances:r=3
+        super_formation:t="Diamond"
+        super_row_distances:r=1.5
+        super_col_distances:r=1.5
+        ai_skill:t="NORMAL"
+        task:t="FLY_WAYPOINT"
+      }
+    }
+
+    way{
+    }
+  }
+
+  armada{
+    name:t="warlens_t21_slot_02"
+    tm:m=[[1, 0, 0] [0, 1, 0] [0, 0, 1] [-45, 1375, -5]]
+    unit_class:t="f_16c_block_50"
+    objLayer:i=1
+    closed_waypoints:b=no
+    isShipSpline:b=no
+    shipTurnRadius:r=100
+    weapons:t=""
+    bullets0:t=""
+    bullets1:t=""
+    bullets2:t=""
+    bullets3:t=""
+    bulletsCount0:i=0
+    bulletsCount1:i=0
+    bulletsCount2:i=0
+    bulletsCount3:i=0
+
+    props{
+      army:i=1
+      count:i=1
+      isDelayed:b=no
+      player:b=no
+      free_distance:r=70
+      floating_distance:r=50
+      minimum_distance_to_earth:r=20
+      altLimit:r=10000
+      speed:r=800
+      fuel:r=50
+      attack_type:t="hold_fire"
+      skill:i=4
+
+      plane{
+        wing_formation:t="Diamond"
+        row_distances:r=3
+        col_distances:r=3
+        super_formation:t="Diamond"
+        super_row_distances:r=1.5
+        super_col_distances:r=1.5
+        ai_skill:t="NORMAL"
+        task:t="FLY_WAYPOINT"
+      }
+    }
+
+    way{
+    }
+  }
+
+  armada{
+    name:t="warlens_t21_slot_03"
+    tm:m=[[1, 0, 0] [0, 1, 0] [0, 0, 1] [-80, 1392, 30]]
+    unit_class:t="f_16c_block_50"
+    objLayer:i=1
+    closed_waypoints:b=no
+    isShipSpline:b=no
+    shipTurnRadius:r=100
+    weapons:t=""
+    bullets0:t=""
+    bullets1:t=""
+    bullets2:t=""
+    bullets3:t=""
+    bulletsCount0:i=0
+    bulletsCount1:i=0
+    bulletsCount2:i=0
+    bulletsCount3:i=0
+
+    props{
+      army:i=1
+      count:i=1
+      isDelayed:b=no
+      player:b=no
+      free_distance:r=70
+      floating_distance:r=50
+      minimum_distance_to_earth:r=20
+      altLimit:r=10000
+      speed:r=800
+      fuel:r=50
+      attack_type:t="hold_fire"
+      skill:i=4
+
+      plane{
+        wing_formation:t="Diamond"
+        row_distances:r=3
+        col_distances:r=3
+        super_formation:t="Diamond"
+        super_row_distances:r=1.5
+        super_col_distances:r=1.5
+        ai_skill:t="NORMAL"
+        task:t="FLY_WAYPOINT"
+      }
+    }
+
+    way{
+    }
+  }
+
+  armada{
+    name:t="warlens_t21_slot_04"
+    tm:m=[[1, 0, 0] [0, 1, 0] [0, 0, 1] [-115, 1409, 65]]
+    unit_class:t="f_16c_block_50"
+    objLayer:i=1
+    closed_waypoints:b=no
+    isShipSpline:b=no
+    shipTurnRadius:r=100
+    weapons:t=""
+    bullets0:t=""
+    bullets1:t=""
+    bullets2:t=""
+    bullets3:t=""
+    bulletsCount0:i=0
+    bulletsCount1:i=0
+    bulletsCount2:i=0
+    bulletsCount3:i=0
+
+    props{
+      army:i=1
+      count:i=1
+      isDelayed:b=no
+      player:b=no
+      free_distance:r=70
+      floating_distance:r=50
+      minimum_distance_to_earth:r=20
+      altLimit:r=10000
+      speed:r=800
+      fuel:r=50
+      attack_type:t="hold_fire"
+      skill:i=4
+
+      plane{
+        wing_formation:t="Diamond"
+        row_distances:r=3
+        col_distances:r=3
+        super_formation:t="Diamond"
+        super_row_distances:r=1.5
+        super_col_distances:r=1.5
+        ai_skill:t="NORMAL"
+        task:t="FLY_WAYPOINT"
+      }
+    }
+
+    way{
+    }
+  }
+}
+
+areas{
+  warlens_t21_camera_plane_end{
+    type:t="Point"
+    tm:m=[[1, 0, 0] [0, 1, 0] [0, 0, 1] [11856, 1423, -175]]
+    props{}
+  }
+
+  warlens_t21_slot_01_end{
+    type:t="Point"
+    tm:m=[[1, 0, 0] [0, 1, 0] [0, 0, 1] [11990, 1358, -40]]
+    props{}
+  }
+  warlens_t21_slot_02_end{
+    type:t="Point"
+    tm:m=[[1, 0, 0] [0, 1, 0] [0, 0, 1] [11955, 1375, -5]]
+    props{}
+  }
+  warlens_t21_slot_03_end{
+    type:t="Point"
+    tm:m=[[1, 0, 0] [0, 1, 0] [0, 0, 1] [11920, 1392, 30]]
+    props{}
+  }
+  warlens_t21_slot_04_end{
+    type:t="Point"
+    tm:m=[[1, 0, 0] [0, 1, 0] [0, 0, 1] [11885, 1409, 65]]
+    props{}
+  }
+}
+
+objLayers{
+  layer{
+    enabled:b=yes
+  }
+
+  layer{
+    enabled:b=yes
+  }
+
+  layer{
+    enabled:b=yes
+  }
+
+  layer{
+    enabled:b=yes
+  }
+}
+
+wayPoints{
+}

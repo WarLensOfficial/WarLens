@@ -1,40 +1,42 @@
-# 已验证基线与能力边界
+# Verified baselines and limits
 
-2026-12-04，用户手动运行 `warlens_f15ex_5000_right_v04` 后确认「不错，合我要求」。游戏基线 2.61.0.64，CDK revision `c8315eb735bdb49d8412c8dae8da3665ee6c2eb0`。此组合保存在 `assets/side_camera.blk`，无需读取游戏中可变的样例重新构建。
+On 2026-12-04, the player manually ran `warlens_f15ex_5000_right_v04` and confirmed it met the request. The recorded game version was 2.61.0.64 and the CDK revision was `c8315eb735bdb49d8412c8dae8da3665ee6c2eb0`. The accepted combination is stored in `assets/side_camera.blk` and can be reused independently of mutable in-game samples.
 
-已观察：飞机生成、日间环境和右侧构图符合要求。前一轮 HUD 海拔约 4998 米；5000 米是初始世界 Y，不是离地高度或全程锁高。45 米偏移、FOV=40、12 秒时长仅是配置值，未独立测量。
+The aircraft spawned, the scene was set in daylight, and the camera framed the right side as requested. An earlier HUD showed an altitude of about 4998 m. The configured 5000 m is the initial world Y. Height above ground and altitude throughout the shot were not measured. The 45 m offset, FOV of 40, and duration of 12 seconds are configuration values that were not independently measured.
 
-## 关键配置
+## Key settings
 
-- 一架玩家飞机 `f_15ex`；身份旋转矩阵；位置 `[0,5000,0]`；Britain / Day / good。
-- 周期 1 秒、只执行一次的触发器，条件为玩家 `isAlive`。
-- `camera_type=flat`；`target` 和 `second_target` 均为 `armada_01`。
-- 此朝向下右侧使用 `flat_offs=[0,0,-45]`，相反符号曾被用户指出方向不对。
-- `direction_amp=0`、`frequency=0`、`shake_mult=0`、`resetCamera=yes`、`delayPlayer=no`。
-- 正常时间倍率，无传送。左右映射仅在本实验朝向与模式下校准，不泛化到任意航向。
+- One player aircraft, `f_15ex`, with the identity rotation matrix at `[0,5000,0]` in Britain / Day / good.
+- A trigger checks the player's `isAlive` condition at one-second intervals and runs its actions once.
+- `camera_type=flat`, with `target` and `second_target` both set to `armada_01`.
+- At this heading, `flat_offs=[0,0,-45]` places the camera on the right. The player reported that the opposite sign gave the wrong side.
+- `direction_amp=0`, `frequency=0`, `shake_mult=0`, `resetCamera=yes`, and `delayPlayer=no`.
+- Normal time speed and no teleportation. The left/right mapping was calibrated for this heading and camera mode.
 
-## 失败历史
+## Prior failures
 
-V01 在初始化时启用 `flat_linear`、相对坐标及慢动作，出现移动的近地视角。V02 改为生成后启动、绝对 5000 米坐标，过场接管后仍显示地面；截图排除了飞机完全没生成的猜测。V03 换成 `flat` 并补齐目标后飞机入镜，但方向反了。V04 仅反转侧向偏移后用户确认通过。
+V01 started `flat_linear` at initialization with relative coordinates and slow motion. It showed a moving view near the ground. V02 started the camera after spawn at an absolute 5000 m, and the cinematic still showed the ground. A screenshot confirmed that the aircraft had spawned. In V03, switching to `flat` and providing both targets brought the aircraft into the frame from the opposite side. V04 only reversed the lateral offset, and the player accepted it.
 
-CDK 校验 V02 时报告空的第二目标，并不认识较新的 `f_15ex`；游戏客户端却能加载它。因此不以旧 CDK 的机型列表单独否定客户端能力。`flat_linear` 的确切失败原因未确认，不将缺少第二目标记为已证实的唯一根因。
+During V02 validation, the CDK reported a missing second target and did not recognize the newer `f_15ex` unit. The game client loaded it successfully. Check client behavior separately from an older CDK unit list. The specific cause of the `flat_linear` failure remains unknown. The missing second target is one known configuration gap.
 
-## 初版参数化
+T20 subsequently verified relative `flat_linear` at normal time, with both references set to the same live anchor. See [Dynamic formation photography](dynamic-formation.md) for the accepted moving and aircraft-mounted cameras.
 
-工具可替换机型 ID、初始高度、左右偏移、距离、FOV 和时长。只有默认组合继承通过基线；每个新包仍等待用户验证，参数变化也需实测。
+## Initial parameterized version
 
-模板保留 `speed=900`，HUD 曾出现不同实际速度，不声称保证 900 km/h。默认挂载由游戏和模板决定，不能声称空载。
+The tool can replace the aircraft ID, initial altitude, side, offset distance, FOV, and duration. The default combination inherits the accepted baseline. Each new package and parameter combination still needs in-game verification.
 
-## 0.1.1 斜向机位实验
+The template retains `speed=900`. The HUD has reported a different actual speed, so treat 900 as the configured value. The game and template determine the default loadout.
 
-脚本新增显式 `--camera-offset X Y Z` 与 `--speed`。中系 F-84G-21-RE 使用官方 Wiki 单位 ID `f-84g_china`（https://wiki.warthunder.com/unit/f-84g_china）。2026-12-04，用户手动运行 `warlens_f84g_china_left_rear_high_v01` 后确认「可以，这一阶段测试通过，单机场景应该没问题」。本组合成为第二个已通过的单机配置：初始高度 5000、Britain/Day/good、身份旋转、偏移 `[-30,25,35]`、速度参数 600、FOV=35、时长参数 12，保留 flat 相机及双目标。
+## Oblique camera experiment in 0.1.1
 
-左后上方的组合效果已经用户验收；负 X 后方、正 Y 上方、正 Z 左侧是此默认朝向下可复用的工作解释，不将其提升为适用于所有航向的通用变换。精确偏移距离、俯角和全程锁高仍未测量。单机摄影阶段通过不等于所有机型和所有镜头均通过；新参数组合依然需实测。
+The script added explicit `--camera-offset X Y Z` and `--speed` arguments. The Chinese F-84G-21-RE uses the unit ID `f-84g_china`. On 2026-12-04, the player manually ran `warlens_f84g_china_left_rear_high_v01` and confirmed that the single-aircraft test passed. This became the second accepted single-aircraft setup. It uses initial Y 5000, Britain / Day / good, identity rotation, offset `[-30,25,35]`, speed parameter 600, FOV 35, duration parameter 12, and the `flat` camera with both targets set. [War Thunder unit reference](https://wiki.warthunder.com/unit/f-84g_china)
 
-## 参考照片与独立姿态
+The player accepted the left-rear elevated view. For the default heading in this setup, negative X corresponds to the rear, positive Y to above, and positive Z to the left. Other headings still need calibration. Exact offset distance, depression angle, and altitude over the full shot remain unmeasured. Test new aircraft and camera combinations individually.
 
-照片拟合的机位、姿态、投影判断及T08四机当前首选V04见 [photo-composition.md](photo-composition.md)。这里的F-15EX V04与T08 F-84G四机V04是不同任务，不混用验收范围。T08 V05已被用户弃用，编号较新不代表首选。
+## Reference photos and independent attitudes
 
-## T14 混合五机空间关系通过
+See [Photo composition](photo-composition.md) for guidance on camera placement, attitude, projection, and T08's preferred F-84G four-aircraft V04. That V04 and the single F-15EX V04 are separate missions with separate acceptance records. The player rejected T08 V05 and preferred V04.
 
-2026-12-06，用户运行 `warlens_desert_f15_f16_photo5_v07` 后明确确认“可以，空间关系正确”。此版成为T14后续派生首选，替代该实验先前首选V04；与F-15EX单机V04、T08四机V04是不同基线。通过范围、参数、地形高度失败和观察角修正方法见 [desert-photo.md](desert-photo.md)。烟火、历史涂装/机号、挂载、光照色调和录像未纳入此次验收。
+## T14 mixed five-aircraft spatial layout
+
+On 2026-12-06, the player ran `warlens_desert_f15_f16_photo5_v07` and confirmed that the spatial relationships were correct. V07 replaced T14 V04 as the baseline for subsequent T14 variants. The single F-15EX V04 and T08 four-aircraft V04 remain separate baselines. Smoke and fire, historical skins and aircraft numbers, loadout, lighting and color, and replays were outside this acceptance. [T14 setup, parameters, terrain errors, and camera angle corrections](desert-photo.md)

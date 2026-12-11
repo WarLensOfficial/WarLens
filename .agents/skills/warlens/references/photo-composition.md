@@ -1,133 +1,131 @@
-# 照片复刻：机位、姿态与队形
+# Photo recreation: Camera placement, attitude, and formation
 
-用于从参考照片创建静态摄影任务，或依据用户游戏截图修正构图。先读取已验证机位基线与编队参考。本参考总结可复用的判断方法；末尾数值仅用于定位本项目实例，不是通用默认值。
-生成前先完成[环境与天气匹配](photo-environment.md)。需要测量飞机轮廓时，使用[飞机实例分割](aircraft-segmentation.md)并保留分割证据。
+Use this reference to create a static photography mission from a photo or to revise a composition based on the player's in-game screenshots. Start with the [verified camera baseline](baseline.md) and [formation experiments](formation.md). The example values identify individual WarLens experiments and have limited scope. Before generation, complete the [environment and weather match](photo-environment.md). When aircraft outlines need to be measured, use [aircraft instance segmentation](aircraft-segmentation.md) and retain the segmentation evidence.
 
-## 将可观察误差对应到参数
+## Connect visible differences to settings
 
-先对照照片与实机截图，记录可见事实，再决定最小改动：
+Compare the reference and in-game screenshot. Record what changed on screen before choosing the smallest adjustment.
 
-| 画面差异 | 优先检查 | 容易混淆的因素 |
+| Visible difference | Check first | Other factors |
 | --- | --- | --- |
-| 机头屏幕朝向相反、看到另一侧机身 | 相机所在侧、观察方位 | 世界坐标的左右名称不能直接推出屏幕左右；机体航向也会影响 |
-| 机翼斜线、上/下表面、座舱可见程度不同 | 机体滚转、俯仰/偏航与观察方向 | 单张照片的翼线不是滚转角测量；多组姿态/机位可产生相似投影 |
-| 所有飞机上下间隔、地面透视同时不同 | 机位高度、目标位置、视线俯角 | 飞机高度差与深度也影响屏幕间距；无地平线的照片不能唯一确定俯角 |
-| 仅某两架错位 | 明确指定的两架位置及遮挡关系 | 不应为局部位置误差重排整个编队或同时重设相机 |
-| 近机不够突出、远机过大 | 各机到镜头的深度、相机距离 | FOV主要改变整体占幅，不能单靠缩小FOV创造所需的相对大小比 |
-| 机鼻/尾翼/翼尖被裁切 | 整机轮廓边界、距离、FOV和取景目标 | 机心入框不等于飞机完整入框；滚转后应重新检查翼尖与副油箱 |
+| Noses point the opposite way on screen, or the far side of the fuselage is visible | Camera side and viewing azimuth | Screen direction depends on the camera and aircraft heading as well as world coordinates |
+| Wing slope, visible wing surfaces, or cockpit visibility differ | Aircraft roll, pitch, yaw, and viewing direction | Different camera and attitude combinations can yield similar projections. A wing line in a single photograph gives limited evidence for the roll angle |
+| Vertical spacing changes across the whole formation and ground perspective also differs | Camera height, target position, and viewing depression | Aircraft height differences and depth affect on-screen spacing. Without a horizon, multiple angles can fit the image |
+| Only two aircraft are misplaced | The positions of those two aircraft and their occlusion | Isolate the local displacement before changing formation-wide positions or the camera |
+| Near aircraft are too small relative to distant aircraft | Individual depths and camera distance | FOV mainly changes the overall size in frame. Depth controls the relative sizes of near and far aircraft |
+| A nose, tail, or wingtip is cropped | Full visible outline, distance, FOV, and framing target | An in-frame center still leaves wings, tips, or external fuel tanks at risk of clipping after roll changes |
 
-描述机头方向、翼线倾向、前后遮挡等实际差异，少用未经实机校准的“左后上方”推导整个构图。重复使用某朝向的偏移解释时，注明它只在该机型、目标类型和朝向下有截图依据。
+Describe actual differences such as nose direction, wing slope, and which aircraft occludes another. If you reuse an interpretation such as “above and to the left rear,” document the aircraft type, target type, and heading for which screenshots support it.
 
-## 地形净空与反馈定位
+## Terrain clearance and interpreting feedback
 
-- 换地图或做低空场景时，生成/安装前检查飞机、相机和区域目标的世界Y相对本地图地形高度；不能把世界Y当作离地高度。可利用本机CDK地形日志排除地下配置，再在目标区域定位地表。没有测量依据时标为未知，不凭背景“看起来平”填写地面Y=0。
-- 近处地表占满画面且飞机未见时，先核对地形净空、出生位置和目标引用；截图本身不能证明机型未生成。已有客户端模型截图时，不因CDK空机型就换错机型或丢弃有效单位。
-- 对“还有偏差”这类反馈，分别检查机翼上/下表面暴露、双垂尾重叠、机头机尾方向、飞机间距和整体占幅。仍不能定位时，尽早确认用户指的是观察角、布局还是画幅，避免连续改高度来解释所有差异。
-- “镜头低一点”可指减少俯视，不等于下移画面或逐机改高度。只降低相机可能压缩前后飞机在画面中的上下间隔；需要保留已认可布局时，检查本参考下文及 [desert-photo.md](desert-photo.md) 的位置补偿前提。
+- When changing maps or working near the ground, check the world Y of the aircraft, camera, and area target relative to local terrain before generation and installation. World Y alone does not establish height above ground. Local CDK terrain logs can rule out some underground setups. Check the surface in the target area and leave the ground height unknown where there is no measurement.
+- If the foreground terrain fills the frame and aircraft are absent, check clearance, spawn positions, and target references first. That screenshot alone cannot establish a spawn failure. When a game screenshot already verifies the aircraft type, retain it while diagnosing a missing unit class in the editor.
+- For feedback such as “it still looks off,” compare wing top and underside visibility, overlap between the two vertical tails, nose and tail directions, aircraft spacing, and overall framing. If these checks do not resolve the ambiguity, ask whether the player meant the viewing angle, layout, or framing before continuing to change heights.
+- “Lower the camera” can mean reducing the downward viewing angle. A height change alone may compress the vertical gaps between near and far aircraft. If the player has accepted the layout, check whether the compensation conditions later in this reference and in [the T14 desert experiment](desert-photo.md) apply.
 
-## 从照片取得有用的比例
+## Measure useful proportions from the photo
 
-- 对各机按近至远编号，比较机心错位、机身长度/翼展的画面比例、相邻间隙与遮挡。使用相对飞机尺寸或有效画幅的比例，避免直接比较不同分辨率的像素间隔。
-- 区分飞机机心组成的几何形状与带机身/机翼的整体轮廓。正方形机心菱形不保证照片中的视觉轮廓为正方形；拟合照片不能只追求世界坐标对称。
-- 默认身份姿态会让四架飞机共用水平姿态。参考中若确有独立倾斜，使用每架自己的姿态；角度标为视觉估计，勿凭翼线一次性填写大范围角度并声称还原完成。
-- 每张截图独立核对有效画幅与黑边；不要沿用上一张截图的固定80像素黑边或假定截图已裁切。宽屏游戏截图与近方形历史照片先在有效画面内比较，排除黑边。区分场景构图与最终裁切，不为追求满宽而裁掉上下飞机。黑白、颗粒、具体机号与地形是其他拟合项目，不将几何修改描述成完整历史复刻。
+- Number the aircraft from nearest to farthest. Compare center offsets, apparent fuselage length and wingspan, neighboring gaps, and occlusion. Normalize by aircraft size or the usable image area when comparing different resolutions.
+- Compare the geometry formed by aircraft centers and the full outline formed by the fuselages and wings. A square diamond of unit centers can project to a different visible silhouette. Use the image to guide the fit.
+- The default identity attitude gives four aircraft the same level orientation. If the reference shows individual tilt, adjust each aircraft independently. Label angles as visual estimates and calibrate them with screenshots before making large changes.
+- Recheck the usable frame and black bars in every screenshot. A fixed 80-pixel crop from a previous screenshot may remove real image content. Compare a widescreen game screenshot and a nearly square historical photo within their usable areas. Treat scene composition and final crop as separate choices and keep all intended aircraft in frame. Record black-and-white grading, grain, aircraft numbers, and terrain separately from geometric changes.
 
-## CDK 优先的构图校正流程
+## CDK-first composition workflow
 
-用户于2026-12-05选择的工作方式：优先由助手在 CDK 中预览、截图、对照照片并修改构图，收敛后让用户进入游戏最终验收。不要默认每轮都要求用户开游戏截图。此约定不授权启动或操作 War Thunder；编辑器操作使用可用的受支持工具，并遵守相应电脑操作技能。
+On 2026-12-05 the player chose to have the assistant preview in CDK, capture screenshots, and revise the composition against the photo before requesting final in-game acceptance. Request game screenshots only when they are needed to resolve a gap in the preview. Explicit authorization is still required to launch or operate War Thunder. Use supported tools for editor interaction and follow the relevant computer-use skill.
 
-具体菜单、独立文件对话框、模型开关、截图取证及相机实验的停止条件见 [CDK 预览操作与排障](cdk-preview-operations.md)。
+See [CDK preview and troubleshooting](cdk-preview-operations.md) for menu paths, separate file dialogs, model toggles, saved screenshots, and camera stop conditions.
 
-### 能力证据与首次校准
+### Evidence and initial calibration
 
-- 官方任务编辑器说明列有 `Show units assets`（显示任务单位模型）及视角、单位位置和姿态编辑能力：[Instructions for Using the Mission Editor](https://wiki.warthunder.com/cdk/225-instructions-for-using-the-mission-editor)。这是文档依据，尚非本机预览通过记录。
-- 首次执行以已验收的静态任务副本验证本机 CDK 能加载所需地图和本次使用的机型；已有同版本、同机型验证时先复用该结果。核对模型外形、姿态和可见性，避免把单位图标当作模型预览。
-- 单独校准编辑器相机的位置、朝向、有效画幅和 FOV 与任务 `flat` 双目标/偏移的对应关系。编辑器自由视角不等于任务摄影相机，不能假定编辑器会执行切镜、冻结或其他任务触发器。
-- 可复用已有游戏截图进行对照；若不足以验证对应关系，再说明具体缺口，请用户作一次针对性实机检查。对应关系尚不可靠时，CDK 画面只作为布局参考，不称为最终相机构图。
-- T12/T13已验证已加载CDK执行批处理、相机设置/读回、`queue`加`wait.frame`和原生截图；仍通过界面加载任务/启动批处理及关闭截图提示。无交互任务加载、稳定自动重载、关键点检测和参数优化尚未实现或在本机验证。按实际工具能力执行，不虚构接口或把部分通路通过说成全自动化已完成。
+- The official Mission Editor instructions describe `Show units assets`, editing viewpoints, and changing unit position and attitude. Local preview acceptance requires separate evidence. [War Thunder Mission Editor instructions](https://wiki.warthunder.com/cdk/225-instructions-for-using-the-mission-editor)
+- On the first run, use a copy of an accepted static mission to check that the local CDK can load the required map and aircraft types. Reuse evidence for the same version and units when available. Inspect the models' silhouette, attitude, and visibility in the viewport.
+- Separately calibrate editor camera position, orientation, usable framing, and FOV against the gameplay mission's two `flat` targets and offset. Treat the editor's free camera and mission camera as separate instruments. Verify mission-triggered cuts, freezes, and other actions independently.
+- Compare existing game screenshots where possible. If a specific part of the camera mapping cannot be checked, explain the gap and request one targeted in-game check. Use an uncalibrated CDK view as layout evidence only.
+- T12 and T13 verified batches in a loaded CDK instance, setting and reading camera values, `queue` with `wait.frame`, and native screenshots. Loading the mission, starting the batch, and dismissing the screenshot notification still used the UI. Noninteractive mission loading, reliable automatic reload, landmark detection, and parameter optimization remain unimplemented or unverified locally. Follow the available interface and report each verified step separately.
 
-### 空机型与资源索引诊断
+### Missing unit classes and resource indexing
 
-T13（2026-12-05）已验证：使用隔离CDK工具副本，在missions/config.blk的armada.classes中使用 `gameData/FlightModels`、`pkg_china/gameData/FlightModels`、`pkg_dev/gameData/FlightModels` 和本地pkg_local路径，并移除末尾只扫描pkg_local的armada覆盖块，设置 `wildcard:t="f-84g_china.blk"` 后，原生四机任务不再报空机型，实际模型与原生截图可见。保留原classes的其他字段，不直接安装下载来的完整配置。
+T13, verified on 2026-12-05, used an isolated CDK copy. In `missions/config.blk`, the `armada.classes` setup kept `gameData/FlightModels`, `pkg_china/gameData/FlightModels`, `pkg_dev/gameData/FlightModels`, and the local `pkg_local` path, removed an appended `armada` override that scanned only `pkg_local`, and set `wildcard:t="f-84g_china.blk"`. The native four-aircraft mission loaded without empty classes, the real models appeared, and native screenshots worked. Preserve the other `classes` fields. Apply only the verified settings to the isolated copy.
 
-完整 `*.blk` 索引两次未完成初始化；单机型成功组合还使用 `-no_dabuild`，未独立验证其作用。其他机型、全机型扫描不继承通过状态。详见项目 `experiments/T13_cdk_aircraft_index/RESULTS.md`；隔离配置生成器为同目录prepare.py，open_preview.ps1可重开该副本。原CDK配置未修改，不把修复称为原安装已全面修好。
+An unrestricted `*.blk` index failed to finish initializing in two attempts. The successful single-type setup also used `-no_dabuild`. Its effect was not isolated. Verify other aircraft and complete-index configurations separately. See `experiments/T13_cdk_aircraft_index/RESULTS.md` and `prepare.py` in that directory. Use `open_preview.ps1` to reopen the isolated editor. The original CDK configuration was preserved.
 
-T15（2026-12-06）进一步验证了 F-15/F-16 混合五机：保留三条原生虚拟资源路径，使用标准 `wildcard:t="*.blk"` 与 `exclude:t="^[^f]|^f[^_]|^f_[^1]|^f_1[^56]"` 将扫描收窄到 f_15*/f_16* 家族，移除 pkg_local-only 覆盖块后，五机识别、真实模型显示和原生截图通过。精确 f_15e 索引只识别该机型；绝对本地路径的 model 别名路线失败。相机组合命令仍出现倒置、占幅不稳定；读回 FOV 不能代替实际投影校准。网格叠加截图能导出，飞机纯线框/白模未验证。详细输入、失败模式、截图与复现步骤见项目 `experiments/T15_cdk_spatial_preview/RESULTS.md`，不要把这一局部成功扩大为全自动照片拟合。
+On 2026-12-06, T15 verified a mixed F-15/F-16 five-aircraft setup. It kept three native virtual resource paths, used standard `wildcard:t="*.blk"` and `exclude:t="^[^f]|^f[^_]|^f_[^1]|^f_1[^56]"` to limit scanning to the `f_15*` and `f_16*` families, and removed the `pkg_local`-only override. The editor identified all five units, displayed the actual models, and exported native screenshots. The exact `f_15e` index only recognized that type. The absolute local-path `model` alias failed. Combined camera commands sometimes gave an upside-down view or inconsistent framing. Verify projection from images as well as FOV readback. Edged-face screenshots worked. Pure aircraft wireframe and untextured white models remain unverified. See `experiments/T15_cdk_spatial_preview/RESULTS.md` for inputs, failure details, screenshots, and reproduction steps.
 
-`Wrong unit`/`empty class`不等于游戏客户端机型ID错误；优先核对资源目录与索引。模型显示按钮是开关，重复执行Show.UnitAssets可能关闭模型。确认实际飞机轮廓出现在原生截图中，不能用图标、执行日志或非黑图代替。旧CDK会生成机型丢失的autosave，不用它替换原任务。
+When the editor shows `Wrong unit` or `empty class`, check resource paths and indexing before changing an aircraft ID that works in the game. The model visibility control is a toggle. Repeating `Show.UnitAssets` can turn models off. Inspect the actual outline in the native screenshot. Icons, logs, and an image that is merely nonblack give limited evidence. Preserve the source mission if an old CDK version writes an autosave with missing aircraft.
 
-### 比对与修改
+### Compare and revise
 
-1. 保存参考照片、有效画幅与近至远的飞机编号。人工或自动标记机头、机尾、翼尖、中心和遮挡关系；遮挡点无法可靠定位时降低权重或忽略。用户指定默认涂装时保持默认，不引入历史机号或自定义皮肤。
-2. 用已校准的 CDK 视角生成预览截图，按相同宽高比或明确的裁切范围归一化坐标。对比机身方向、轮廓、相对大小、中心位置、相邻间隙和整体占幅；不要用整图像素差驱动调参，避免背景、黑白颗粒、光照和涂装主导误差。
-3. 先记录最明显的差异及拟改参数，从首选基线生成独立候选。全局误差优先调整机位/目标/FOV，局部误差调整指定飞机的位置或姿态。保持用户高度、机型、队形和涂装约束。数学投影可帮助筛选候选，但不能当作模型轮廓渲染。
-4. 重新加载并截图复核，保留每轮参数、截图和误差。已具备可靠检测与优化工具时可自动计算归一化关键点距离、大小比例和方向误差；尚无工具时如实记录人工比对结果，不报告编造的分数或精度。
-5. 停止于达到事先说明的构图目标、连续两轮无明确改善，或模型/相机校准存在阻碍。保留最佳候选并说明剩余差异，不无限循环，也不以最新编号代替最佳版本。到达停止条件后安装唯一名称的候选任务，并交由用户进行最终游戏验收。
+1. Save the source photo, usable frame, and aircraft numbers from near to far. Mark noses, tails, wingtips, centers, and occlusion manually or with available detection tools. Reduce the weight of uncertain occluded landmarks or omit them. Keep default paint when requested and leave historical markings or custom skins out of that candidate.
+2. Capture a preview from a calibrated CDK viewpoint. Normalize positions using the same aspect ratio or defined crop. Compare fuselage direction, outlines, relative sizes, centers, adjacent gaps, and overall framing. Prefer these features over whole-image pixel differences, which can be dominated by background, grain, lighting, or skins.
+3. Record the clearest discrepancy and the parameter to change, then derive a separate candidate from the preferred baseline. For global differences, start with camera placement, target, or FOV. For a local difference, adjust the specified aircraft's position or attitude. Preserve the player's altitude, aircraft, formation, and skin constraints. Mathematical projection is useful for screening candidate settings. Inspect real aircraft outlines separately.
+4. Reload and capture another screenshot. Retain the parameters, screenshot, and observations for every round. Where reliable detection and optimization exist, measure normalized landmark distances, size ratios, and orientation errors. Otherwise, record the visual comparison without inventing scores or precision.
+5. Stop when the stated framing goal is met, two rounds yield no clear improvement, or a camera or model blocker prevents useful comparison. Keep the best candidate and explain the remaining differences. After reaching a stopping condition, install the candidate under a unique name and ask the player to verify it in the game.
 
-### 记录与验收
+### Record and accept results
 
-每次 CDK 实验记录实际游戏/CDK版本（无法取得则标未知或注明此前记录）、源任务及参数、参考图、操作步骤、预览截图、相机校准依据和候选选择理由。输出媒体放入忽略的 `outputs/` 或 `workspace/`。明确区分“官方文档支持”“本机 CDK 预览已验证”“编辑器与任务相机已校准”“游戏最终验收通过”；分别记录结果，不能将预览通过写成用户实机 `pass`。
+For every CDK experiment, record the actual game and CDK versions, source mission and parameters, reference image, steps, preview screenshots, camera calibration evidence, and grounds for choosing the candidate. If a version is unavailable, say it is unknown or cite the prior record. Keep media in ignored `outputs/` or `workspace/`. Record official documentation, local CDK preview, editor-to-mission camera calibration, and final game acceptance as separate evidence. Reserve the player's in-game `pass` for a result the player actually accepted.
 
-若本机模型无法显示、视角无法对应或预览无法稳定采集，保留已完成的检查并报告具体阻碍及替代方式；必要时才转为用户提供游戏截图。不宣称 CDK 可以完全替代游戏渲染、触发器、录像或 NVIDIA 照片模式验证。
+If models are missing, viewpoints cannot be matched, or screenshots cannot be captured reliably, preserve the checks already performed and report the specific blocker and available fallback. Ask for a game screenshot only when it is needed. Verify gameplay rendering, triggers, replays, and NVIDIA photo mode in their respective environments.
 
-## 独立姿态与方向校准
+## Independent aircraft attitudes and direction calibration
 
-原有 `tm:m` 可为每个独立单位设置姿态基和位置，无需发明 `bank` 等CDK字段。T08截图已显示不同旋转矩阵确实改变了各机倾斜；新旋转符号、幅度和画面效果仍需验证。
+Use the existing `tm:m` matrix to set basis vectors and position for each independent unit. The T08 screenshots verified that different matrices change the visible tilt of individual aircraft. Test new rotation signs, magnitudes, and visual results. Use fields supported by the installed CDK schema.
 
-在本项目默认前向X的实例中，保持首个基向量 `[1,0,0]`，绕该轴的基可写作：
+For the project's example with default forward along +X, keep the first basis vector `[1,0,0]` and write the basis for a rotation about that axis as follows.
 
 ```text
 tm:m=[[1,0,0] [0,cos(a),sin(a)] [0,-sin(a),cos(a)] [x,y,z]]
 ```
 
-角度先换为弧度后计算。检查正交性、单位长度和行列式+1，避免引入缩放/镜像；保留位置与其余配置的比较记录。此公式不是针对任意机体朝向的通用欧拉角约定，画面上的顺/逆时针也不是角度正负的固定映射。
+Convert angles to radians first. Check orthogonality, unit lengths, and a determinant of +1 to avoid introducing scale or reflection. Keep a comparison of the positions and other settings. This convention applies to the documented heading and basis. The sign that appears clockwise or counterclockwise on screen depends on the view.
 
-当方向尚无实机依据时，先用保守幅度校准方向，避免同时对多机施加很大的递增角。已有用户截图能确定方向时优先复用该证据。用户指出倾斜不同，也不能跳过对滚转、偏航、俯仰和透视差异的区分。
+When the visible direction is still unknown, start with a small rotation to calibrate it before applying large progressive angles to several aircraft. Reuse player screenshots that already establish the direction. A report that aircraft tilt differently can involve roll, yaw, pitch, or perspective. Isolate the likely cause before changing a matrix.
 
-## 可解释的迭代与验证
+## Explain each iteration and verify the effect
 
-从用户当前认可的版本派生；先定位最影响画面的误差，缩小每轮改动范围。一个请求包含多项修改时，分别记录各项变化；若组合被拒绝，不据此认定其中每项都错误。
+Derive new work from the player's currently accepted version. Identify the difference with the greatest visual impact and keep the next change focused. When a request contains several edits, record them individually. Rejection of the overall candidate does not establish which individual edits failed.
 
-相机位置、目标、FOV、机体姿态和各机坐标分别记录。用逆变换/差异比较确认无关配置保持不变。数学投影、机心深度或矩阵检查只用于发现配置问题；它们没有测量模型外形、游戏镜头实现和运行遮挡，不能代替实机截图。
+Record camera position, target, FOV, aircraft attitudes, and coordinates separately. Use inverse transforms or a diff to check that unrelated settings were preserved. Point projections, unit-center depths, and matrix checks can identify configuration problems. Actual model geometry, game camera behavior, and occlusion need screenshot evidence.
 
-为了补偿相机变化而转动整组位置，可能引入未请求的高度差；转动姿态还会改变机体相对地面的关系。先核对用户的高度/水平飞行约束，优先保持这些要求；不得默默将“每架3000米”改成“编队基准3000米”。保留代价与未验证点，不能因为机心投影数学上不变就宣布构图保持。
+Rotating the whole formation to compensate for a camera change can introduce height differences, and rotating aircraft attitudes changes their relationship to the ground. Check the player's altitude and level-flight constraints first. A brief of “each aircraft at 3000 m” constrains every unit. Record any trade-offs and unverified effects. An unchanged mathematical projection of aircraft centers alone does not establish that the composition was preserved.
 
-用户选择旧版时停止推进被拒新版，明确首选版本和后续派生来源。仅更新记录与技能不需要卸载或覆盖已有游戏任务。“当前最佳”是视觉偏好范围的确认，精确角度、完整复刻、动态飞行和录像能力需要各自证据。
+When the player selects an older revision, stop iterating on the rejected candidate and document the preferred baseline for future work. Record updates can be made while preserving existing installed missions. A preferred visual result covers the preference the player expressed. Exact angles, complete photo matching, dynamic flight, and replays require separate evidence.
 
-## 本项目可定位的实例与边界
+## T08 four-aircraft F-84G reference
 
-T08 F-84G四机：2026-12-05，用户拒绝V05并确认“还是刚刚那一版效果最好”，按对话顺序指V04：`warlens_f84g_china_echelon4_photo_v04`，显示名 `WarLens F-84G 4x GENTLE BANK PHOTO v04`。它是此组四机照片的当前首选视觉基线，未解决差异仍包括地面角度和远端两机位置；不能称为精确复刻通过。
+On 2026-12-05, the player rejected V05 and said the previous version looked best. Based on the sequence of the discussion, this referred to V04, `warlens_f84g_china_echelon4_photo_v04`, displayed as `WarLens F-84G 4x GENTLE BANK PHOTO v04`. It is the preferred visual baseline for this photo. Ground angle and the positions of the two farthest aircraft still differed from the reference.
 
-V04近至远位置为 `[-21,3000,-33]`、`[-7,3000,-11]`、`[7,3000,11]`、`[21,3000,33]`；原生中系F-84G、空skin默认选择；X轴角度为+18/+22/+26/+30度；flat双目标为区域 `[-10,3000,-15]`，偏移 `[-40,12,-65]`，FOV24；AI关闭、NONE任务、初速0和时间倍率0。具体生成器为 `experiments/T08_f84g_echelon/generate_v04.py`，复用该实验的姿态写入器。运行前应核对对应输出清单与依赖，不将这些数值升为通用配置。
+V04 positions from nearest to farthest are `[-21,3000,-33]`, `[-7,3000,-11]`, `[7,3000,11]`, and `[21,3000,33]`. The setup uses the native Chinese F-84G, an empty `skin` field for the default skin, X-axis angles of +18/+22/+26/+30 degrees, two `flat` targets both set to the area `[-10,3000,-15]`, offset `[-40,12,-65]`, and FOV 24. AI is off, the task is `NONE`, and initial speed and time speed are both 0. The generator `experiments/T08_f84g_echelon/generate_v04.py` reuses that experiment's attitude writer. Check the output manifest and dependencies before reuse.
 
-- V01截图显示机头屏幕朝向错误、主体小且纵向空隙大。V02镜像观察侧与布局，并收紧视场后改善朝向与占幅。
-- V03的-25/-35/-45/-55度产生参考相反的翼线、遮挡与裁切，已记录失败。它证明姿态修改可显示，不证明所选角度正确。
-- V04反转符号并减小幅度，成为用户选定最佳。不能推广为“所有F-84G都应使用正滚转”。
-- V05同时增加名义俯角、补偿空间位置并移动远机，引入约2990—3011米的高度阶差；用户已弃用。它不是今后默认路线，也不能据此宣称所有增大俯角或位置补偿方案均失败。
+- V01 showed noses pointing the wrong way on screen, undersized aircraft, and large vertical gaps. V02 mirrored the camera side and layout and narrowed the FOV, improving orientation and framing.
+- In V03, angles of -25/-35/-45/-55 degrees produced wing slopes opposite to the reference, occlusion, and clipping. The screenshots verified that the attitude change appeared on screen and showed why those angles failed.
+- V04 reversed the sign and reduced the angles, and the player preferred the result. This sign was verified for that setup.
+- V05 increased nominal depression, compensated aircraft positions, and moved the far aircraft. It introduced a height difference spanning about 2990–3011 m and was rejected. Other depression and position-compensation combinations have separate verification requirements.
 
-环境：这些包文件检查的客户端为2.61.0.64，CDK此前记录revision为 `c8315eb735bdb49d8412c8dae8da3665ee6c2eb0`；用户截图未独立显示版本，本轮未启动游戏/CDK测量。用户反馈、输入截图路径、哈希和状态以各输出 `scene.json` 与安装清单为准。
+The file checks used client 2.61.0.64. The earlier CDK revision on record was `c8315eb735bdb49d8412c8dae8da3665ee6c2eb0`. Player screenshots did not independently show the version, and the game and CDK were not launched during this round to measure it. Refer to each package's `scene.json` and installation manifest for player feedback, source screenshot paths, hashes, and status.
 
-## T14 沙漠混合五机照片
+## T14 desert mixed five-aircraft photo
 
-用户最终确认空间关系的首选是V07，详见 [desert-photo.md](desert-photo.md)。V05/V06仅小降机位或微调个别高度未解决用户指出的差异；明确问题是翼面/垂尾观察角后，才从V04派生V07。不要继续沿V05/V06的微调路线，也不要将“每次反馈都生成新编号”当作必须流程。
+The player accepted the spatial relationships in V07. In V05 and V06, small changes to camera height or individual aircraft heights had not resolved the reported difference. After identifying the issue as the view of the wings and vertical tails, the experiment derived V07 from V04. Use feedback to select a meaningful next adjustment and generate a new version when that adjustment is justified. [T14 accepted baseline and angle correction](desert-photo.md)
 
+## T16 five-aircraft *Devotion* photo
 
-## T16 Devotion 五机：先定方位，再降俯角
+On 2026-12-07, the player provided an in-game screenshot of `warlens_devotion_f4u4_photo5_v05` and said the result was close enough. V05 is the preferred baseline for spatial relationships and viewing angle. Lighting, film color grading, and the exact skins or aircraft numbers of the three rear aircraft remained outside acceptance.
 
-2026-12-07，用户对 `warlens_devotion_f4u4_photo5_v05` 提供实机截图并确认“差不多了，我觉得可以了”。V05 是本案例空间关系与观察角的当前首选，后续从此版派生。光照、电影色调、后三机的精确涂装/机号不在验收范围内。
+### Viewpoint adjustments
 
-### 能改变下一次决策的经验
+- First account for the usable frame and overall size, then assess horizontal azimuth and downward angle separately. If the far wing disappears behind the fuselage, compare the engine front, apparent fuselage shortening, and wingtip positions to see whether the camera is too far aft. If too much upper wing is visible, check camera height and depression relative to the aircraft. FOV mainly changes framing. Use multiple landmarks to infer a viewing direction.
+- In this experiment, V03 to V04 moved the forward-side angle from about 16.7 degrees to 40 degrees from the side under the default +X forward convention. The player's screenshot showed the far wing. V04 to V05 then reduced the relative height from 5 to 2 m and was accepted. Preserve the improved azimuth when adjusting height. These angles and the order of the edits were specific to this photo.
+- Once the player accepts the formation layout, changing camera orientation may allow position compensation if altitude constraints permit it. Let B and B′ be the old and new orthonormal camera bases and E and E′ the eye points. Compute the old camera-space position `c=Bᵀ(P−E)`, then compute `P′=E′+B′c`. Preserve aircraft attitudes. V05 left the depth scale unchanged. The transform preserves the nominal camera-space coordinates of unit origins. Aircraft outlines, wingtip occlusion, and the real mission camera projection still need visual verification. Reuse the tested signs and matrix layout from the scripts.
+- Changing horizontal azimuth also changes fuselage foreshortening. V04 used a nominal depth compensation of about 0.7998 based on identity attitude, default +X forward, and a small-field-of-view approximation. The cosine ratio is specific to those assumptions. V05 adjusted the vertical viewing angle without reapplying the depth scale.
+- Use an inverse edit or a diff to verify the stated modifications. Check the camera coordinates, identity attitudes, FOV, and source package hashes. Verify the effect using actual models and in-game screenshots. When the player explicitly accepts it, record the `pass`, screenshot, and preferred version, and stop iterating on that request.
 
-- 先排除有效画幅与整体占幅差异，再分别判断水平观察方位与俯视程度。远侧翼被机身遮住时，结合发动机正面、机身缩短和翼尖位置检查镜头沿飞行方向的前后关系；机翼上表面露出过多时再检查相机相对机体的高度与俯角。FOV 主要控制占幅，不能独自修正这些遮挡。单凭一个翼尖也不能唯一确定机位，需联合多个外形线索。
-- 本例 V03→V04 将默认 +X 前向下的偏侧前方位从约16.7°前移到40°，用户截图显示远侧翼露出；V04→V05 再降低高度差5→2米，最终获认可。保留已改善的方位，再处理高度，避免为修正上表面暴露而退回已被指出靠后的机位。这一顺序是本例证据，不是所有照片必须采用的固定角度或步骤。
-- 用户认可队形布局后，若改相机观察方向，可在满足高度约束的前提下补偿各机位置。以旧/新相机的正交基 B、B′ 和眼点 E、E′ 表示，先计算旧相机坐标 c=Bᵀ(P−E)，再取 P′=E′+B′c；保持机体姿态，V05 未另缩放深度。这只保持名义相机基中的单位原点坐标，不保证模型轮廓、翼尖遮挡或任务 flat 的实际投影完全保持。相机基的具体符号和矩阵布局复用已验证脚本，不凭公式猜 CDK 字段。
-- 水平观察方位变化还会改变机身缩短率。本例 V04 采用约0.7998的名义深度补偿；它依赖身份姿态、默认 +X 前向及小视场近似，不把 cos 方位角比例当作任意机型/姿态的通用尺寸拟合器。V05 只改俯角，不继续套用这次深度缩放。
-- 每轮用逆向编辑或差异检查证明只变更声明的字段；检查相机坐标、身份姿态、FOV及源包哈希。数学检查用于约束修改，最终以真实模型和实机截图判断。用户明确接受后记录 pass、截图及首选版本，停止为追求更高编号而继续微调。
+### Reuse and evidence
 
-### 本例复用入口与能力边界
+V05 uses target `[0,3000,0]`, `flat` offset about `[40.372998,2,-48.114665]`, FOV parameter `17.451412756`, and identity attitudes for all five aircraft. Its nominal depression to the target is about 1.82 degrees. Individual aircraft angles and the original film camera angle were not measured. When reusing this scene, check `scene.json`, the explicit aircraft positions, and the three derived skin units used by V02. The offset alone is insufficient to recreate the composition.
 
-V05 参数：目标 `[0,3000,0]`、flat 偏移约 `[40.372998,2,-48.114665]`、FOV 参数 `17.451412756`，五机身份姿态。名义目标俯角约1.82°，不等同于观察每架飞机的俯角，也不是电影镜头测量值。复用场景时核对输出 `scene.json`、显式位置和 V02 的三个派生涂装单位依赖；只复制偏移不能复现整组构图。
+See `experiments/T16_devotion_corsair/RESULTS-v05.md` for evidence and `refine_v04.py` and `refine_v05.py` in the same directory for the transforms. The in-game acceptance screenshot is in the ignored directory at `outputs/warlens_devotion_f4u4_photo5_v05/accepted_game_feedback.jpg`. Source paths are relative to the project root. Game 2.61.0.64 and CDK revision `c8315eb735bdb49d8412c8dae8da3665ee6c2eb0` came from previous records and were not queried again.
 
-项目证据位于 `experiments/T16_devotion_corsair/RESULTS-v05.md`，变换实现为同目录 `refine_v04.py`、`refine_v05.py`；实机验收图位于忽略目录 `outputs/warlens_devotion_f4u4_photo5_v05/accepted_game_feedback.jpg`。源码路径相对项目根目录，不是技能目录。游戏2.61.0.64及CDK revision `c8315eb735bdb49d8412c8dae8da3665ee6c2eb0` 为此前环境记录，本轮未重新查询。
-
-T16 早期已取得 F4U-4 原生模型截图；后续恢复编辑器窗口时连续黑屏，未取得 V04/V05 新预览，因此使用用户游戏截图完成这两轮反馈。不能把 V05 的游戏验收写成 CDK 与任务相机已校准、稳定自动重载或全自动照片拟合通过。黑屏停止条件沿用 CDK 操作参考，不反复重启或调整安全设置。
+Early T16 work captured a native F4U-4 model in CDK. Later attempts to restore the editor window repeatedly showed a black screen, so V04 and V05 were reviewed using the player's game screenshots. V05's game acceptance leaves editor-to-mission camera calibration, reliable reload, and automatic photo fitting unverified. Follow the CDK troubleshooting stop conditions for repeated black screens and preserve security settings.

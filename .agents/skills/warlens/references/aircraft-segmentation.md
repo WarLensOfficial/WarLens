@@ -1,23 +1,29 @@
-# 飞机照片的实例分割
+# Aircraft instance segmentation
 
-用于从参考照片和同画幅的 CDK／游戏截图取得可比较的逐机轮廓。环境与天气先按 [照片环境](photo-environment.md) 分析。分割只定位飞机的可见像素。机型由用户说明或看图判断并另据 Wiki／本机资产核对，可按实例编号记录。
+Use this workflow to extract comparable aircraft outlines from a reference photo and CDK or game screenshots aligned to the same framing. First assess the [environment and weather](photo-environment.md). Segmentation identifies visible aircraft pixels. Record aircraft types by instance ID using player input or visual identification verified against the wiki or local assets.
 
-## 实测流程
+## Tested workflow
 
-1. 从原图确认有效画幅，去黑边并记录裁切。先用 `YOLO11n-seg` 找 `airplane` 类并输出像素掩膜。显示纯掩膜叠图检查漏检、重复、裁切、遮挡和出画。候选数与预计数量一致时仍要检查粘连。
-2. 按图中可见的机身为各机编号。在机鼻内侧、座舱或机身中段等彼此易区分的位置放前景点。保留唯一命中自身而未跨到邻机的 YOLO 掩膜。有漏检、歧义或粘连的单位才交给 `SAM 2.1 Tiny`。给该机多个可见前景点，邻机的明确部位作为排除点；需要时补额外负点。提示点由助手看图选取，用户已有标注也可复用。
-3. 复核分割叠图、轮廓交界及每架位置。允许 `unresolved`，重叠像素保留为冲突，缺失实例或严重遮挡的完整轮廓不用于逐机几何拟合。可用可见稳定地标或整组占幅继续。按有效画幅对齐后，用近远机中心、可见机身宽度和相对间距筛选构图；跨机型的宽度不能直接当深度，需结合尺寸先验。把名义投影与 CDK／实机截图分别记录。
+1. Identify the usable image area, crop black bars, and record the crop. Run `YOLO11n-seg` for the `airplane` class to generate pixel masks. Review a mask overlay for missed or duplicate detections, truncation, occlusion, and aircraft leaving the frame. Look for merged masks even if the candidate count matches the expected aircraft count.
+2. Number the aircraft by their visible fuselages. Place foreground points on distinguishable parts, such as just inside the nose, the cockpit, or the middle of the fuselage. Keep a YOLO mask if it matches only the intended aircraft and stays clear of its neighbors. Use `SAM 2.1 Tiny` to resolve missed, ambiguous, or merged instances. Give it several visible foreground points on the intended aircraft and negative points on recognizable parts of adjacent aircraft. Add negative points if needed. The assistant can select points from the image or use the player's annotations.
+3. Review the overlay, boundaries, and aircraft positions. Keep overlap pixels flagged as conflicts and allow `unresolved` instances. For missing or heavily occluded aircraft, use reliable visible landmarks or the formation's overall footprint instead of assuming a full outline. Align the usable image area and compare centers at different depths, visible fuselage widths, and relative spacing. Account for aircraft dimensions before interpreting apparent widths across types as depth. Keep nominal projections and CDK or in-game screenshots in separate records.
 
-## 本地入口
+## First-time setup
 
-用项目 `.venv` 的 PyTorch、Ultralytics、NumPy、Pillow；只有执行 SAM 补分割才加载 Transformers（实测 4.57.3）。模型权重与输出放在忽略的 `outputs/` 或 `workspace/`。示例路径是本机已经下载的权重位置，如不在该目录，传入实际本地路径。
+Check locally in the project's `.venv` that the relevant Python packages import. Look for weights at the paths provided by the player, the project's existing example paths, or `workspace/models/`. YOLO requires `yolo11n-seg.pt`. SAM requires a local Transformers-format model directory with at least `config.json`, `preprocessor_config.json`, and `model.safetensors`. Treat a model as installed only when its dependencies and files are available. If a check is inconclusive, ask whether the user has a local copy or wants to install it.
+
+After the player agrees, prepare the missing dependencies in the project `.venv`. Reuse the existing PyTorch installation and weights where possible. YOLO uses PyTorch, Ultralytics, NumPy, and Pillow. SAM also uses Transformers, which was tested locally at version 4.57.3. Download `yolo11n-seg.pt` from the Ultralytics release and the Transformers weights and processor configuration from Meta's model repository. Store downloads under `workspace/models/` or a location the player authorizes. Check imports and files before running the script. If setup fails, explain which component is missing and offer to continue with visual composition. [Ultralytics YOLO11 release](https://github.com/ultralytics/assets/releases/tag/v8.3.0) · [Meta SAM 2.1 Tiny files](https://huggingface.co/facebook/sam2.1-hiera-tiny/tree/main)
+
+## Run locally
+
+Run the script with the project's `.venv`. Transformers is loaded only for SAM refinement. Keep weights and outputs in ignored paths such as `outputs/` or `workspace/`. The following paths are examples from an existing installation. Substitute the actual local paths as needed.
 
 ```powershell
 & .\.venv\Scripts\python.exe .agents\skills\warlens\scripts\segment_aircraft.py reference.png `
   --yolo-weights outputs\yolo11_smoke\yolo11n-seg.pt --output outputs\photo_candidates
 ```
 
-第二次用新输出目录，同时传 `--prompts points.json --sam-checkpoint outputs\sam2_prompt_test\checkpoint`。提示 JSON 使用下列格式。`crop_xyxy` 可省略，`points` 和 `negative_points` 均为裁切后的整数像素坐标，`aircraft` 列表顺序就是输出实例 ID 顺序。
+Use a fresh output directory for the second pass and add `--prompts points.json --sam-checkpoint outputs\sam2_prompt_test\checkpoint`. The `crop_xyxy` field is optional. `points` and `negative_points` are integer pixel coordinates within the cropped image. The order of the `aircraft` list determines the output instance IDs.
 
 ```json
 {
@@ -29,9 +35,9 @@
 }
 ```
 
-输出 `yolo.jpg`、`segmentation.jpg`、`segmentation.json`、`masks.npz` 和 `instance_ids.png`。像素编号 `0` 表示未被当前掩膜覆盖，`1–254` 为实例，`255` 表示冲突。未提供提示时，所有编号都是待复核候选。单掩膜与其他掩膜重叠达到自身面积的 10% 时标记 `needs_review`，此值用于提示人工核对。`--image-size` 默认 1280，`--confidence` 默认 0.25，按小目标漏检和误检情况调整并记录。
+The outputs are `yolo.jpg`, `segmentation.jpg`, `segmentation.json`, `masks.npz`, and `instance_ids.png`. Pixel value `0` means no current mask covers the pixel, values `1–254` identify instances, and `255` marks overlap. Without prompts, all IDs are candidates that need review. A mask is marked `needs_review` if at least 10% of its own area overlaps other masks. The defaults are `--image-size` 1280 and `--confidence` 0.25. Adjust them for small-object misses or false detections and record any changes.
 
-## 已验证范围
+## Verified scope
 
-- T17 八机混编原图，YOLO 产生八个候选。七个轮廓保留，SAM 通过人工视觉提示补分割一架与邻机粘连的 F-4F。局部仍有重叠。此流程支持用轮廓建立可用的初始构图，最终机位由 V02 实机反馈修正，开阔海面薄云版 V04 获用户验收。
-- 《Devotion》密集五机图，原 YOLO 只有两个掩膜。加前景和排除点能大致分出五个主体，但交界仍有串色和漏边。见原始对照 `outputs/sam2_prompt_test/comparison.jpg`。通用入口标记较大的重叠区域，提示不足的候选留为 `unresolved`。当前全自动选点、遮挡处完整轮廓、通用候选排序及无人值守截图迭代仍待验证。
+- In the T17 source photo of a mixed eight-aircraft formation, YOLO found eight candidates. Seven outlines were retained and prompted SAM refined one F-4F that had merged with its neighbor. Some local overlap remained. The masks provided an initial composition. In-game feedback on V02 guided the final camera correction, and the user accepted the open-water, thin-cloud V04.
+- In the tightly packed five-aircraft photo from *Devotion*, YOLO produced two masks. Foreground and negative points roughly separated five subjects, with some mask bleed and missing edges at boundaries. See `outputs/sam2_prompt_test/comparison.jpg` for the original comparison. The generic script flags substantial overlap and leaves candidates with insufficient prompts as `unresolved`. Automatic point selection, full outlines behind occlusion, general candidate ranking, and unattended screenshot iteration remain unverified.

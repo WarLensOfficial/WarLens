@@ -4,7 +4,15 @@
 
 WarLens is a work-in-progress Codex skill for virtual photographers, cinematic creators, and CDK users. Give it a reference image or describe the shot you want. It helps turn that brief into an editable War Thunder CDK mission, from aircraft placement and orientation to camera framing, skins, loadouts, and weather. War Thunder renders the scene with its own 3D assets.
 
-[Get started](#get-started) · [See the comparisons](#reference-vs-war-thunder) · [War Thunder forum thread](https://forum.warthunder.com/t/warlens-recreating-real-life-photographs-in-war-thunder-with-ai-and-cdk-wip/370844)
+[Get started](#get-started) · [Watch the formation break](#dynamic-formation-break) · [See the comparisons](#reference-vs-war-thunder) · [War Thunder forum thread](https://forum.warthunder.com/t/warlens-recreating-real-life-photographs-in-war-thunder-with-ai-and-cdk-wip/370844)
+
+## Dynamic formation break
+
+> Use $warlens to film four F-16CMs in an ascending echelon as they peel off to the left, viewed from a camera aircraft flying above and to their right.
+
+![Four F-16CMs break left one at a time over open water while an accompanying aircraft films from above and to the right](media/readme/f16cm-echelon-break.gif)
+
+In this in-game capture, the camera aircraft continues along its own course as the four jets peel away in sequence. The skill includes the `echelon-break` preset and four other presets for moving formations and camera shots. [Dynamic formation workflow](.agents/skills/warlens/references/dynamic-formation.md)
 
 ## Reference vs. War Thunder
 
@@ -41,17 +49,20 @@ Reference images and in-game captures are shown as posted in the forum thread.
 ## What works today
 
 - **Text-to-scene and photo recreation.** Start with a shot description or recreate the framing of a supplied image. Refine camera position, aircraft attitudes, and formation spacing through visual feedback.
+- **Dynamic formation shots.** Start from bundled presets for a fixed follow shot, a camera pass beneath the formation, a rising camera, an onboard view, or a sequential left break.
 - **Editable local missions.** WarLens writes a BLK mission, a mission-name CSV, and a scene manifest. Preview the layout in the CDK and open the installed mission in **User Missions** to check the result in-game.
 - **Optional aircraft segmentation.** YOLO11n-seg proposes outlines, and SAM 2.1 Tiny helps separate missed or overlapping aircraft using image prompts. You can also match the scene visually without installing the models. [Segmentation workflow](.agents/skills/warlens/references/aircraft-segmentation.md)
 
-Verified examples include single-aircraft camera setups and static multi-aircraft scenes. Loadout recognition, launch-moment capture, and formations that break or change shape have early demos. Automatic composition matching and longer moving sequences still need work. [Dynamic-scene discussion](https://forum.warthunder.com/t/warlens-recreating-real-life-photographs-in-war-thunder-with-ai-and-cdk-wip/370844/8)
+Verified examples include single-aircraft camera setups, static multi-aircraft scenes, and the bundled moving formation shots. Loadout recognition and launch-moment capture have early demos. Automatic composition matching, new flight patterns, and longer event sequences still need testing. [Dynamic-scene discussion](https://forum.warthunder.com/t/warlens-recreating-real-life-photographs-in-war-thunder-with-ai-and-cdk-wip/370844/8)
 
 ## Get started
 
 1. Open this repository as a workspace in Codex. Use the [WarLens skill](.agents/skills/warlens/SKILL.md) and point it to your local War Thunder installation when you want to install a mission.
 2. Attach a reference image or describe the shot. For example:
 
-   > Use $warlens to stage four P-51 Mustangs above the clouds at sunset, with the camera looking across the formation from a neighboring aircraft.
+   > Use $warlens to stage four P-51 Mustangs above the clouds at dawn, with the camera looking across the formation from a neighboring aircraft.
+
+   ![In-game result for the dawn prompt: four P-51 Mustangs above a cloud layer, viewed from a neighboring aircraft](media/readme/p51-mustangs-at-dawn.jpg)
 
 3. Review the generated mission. Open it in the War Thunder CDK to preview the scene, or run the installed mission yourself under **User Missions**.
 

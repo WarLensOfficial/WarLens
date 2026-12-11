@@ -1,35 +1,35 @@
-# 四机菱形实验
+# Four-aircraft diamond experiments
 
-0.1.2 使用 CDK 原生 armada 编组，不通过复制玩家单位凑出四架飞机：`count=4`、`numInWing=4`、`plane.wing_formation=Diamond`。玩家控制一架，其余由游戏 AI 处理。来源为本机 `units/aircraft.scheme.nut` 及 CDK 附带的 `sample03_britain_simple.blk`（有 count=4 的 armada）。
+Version 0.1.2 uses the CDK's native `armada` grouping with `count=4`, `numInWing=4`, and `plane.wing_formation=Diamond`. The player controls one aircraft and the game AI controls the other three. The fields come from the installed `units/aircraft.scheme.nut` and the bundled `sample03_britain_simple.blk`, which includes an `armada` with `count=4`.
 
-`row_distances`、`col_distances` 从默认 3 缩到 1.5，作为密集编队的初始配置。字段单位和其与机体尺寸的关系未确认，不将 1.5 描述为 1.5 米。单组四机不需要用多个小组的 super_formation 来拼菱形；模板的 super 参数保留。
+`row_distances` and `col_distances` were reduced from the default 3 to 1.5 as a starting point for a tight formation. Their units and relationship to aircraft dimensions are unverified. A single group forms its own diamond. The template's `super_formation` parameters are retained.
 
-中系 F-104G 单位 ID 为 `f-104g_china`，来源：https://wiki.warthunder.com/unit/f-104g_china 。T03 V01 场景选择初始 Y=5000、Britain/Day/good、速度参数700、镜头偏移 `[-90,65,100]`、FOV45、时长12，沿用已验收的 flat、双目标、存活条件、无传送及正常时间倍率。
+T03 V01 uses the Chinese F-104G (`f-104g_china`) at initial Y 5000, Britain / Day / good, speed parameter 700, camera offset `[-90,65,100]`, FOV 45, and duration 12. It reuses the accepted `flat` camera, both targets, the alive condition, normal time speed, and the setup without teleportation. [War Thunder unit reference](https://wiki.warthunder.com/unit/f-104g_china)
 
-相机绑定 armada 组引用，组目标到底对应长机还是几何中心尚未测量。首版通过拉远机位来容纳编队，不声称精确对准编队质心。
+The camera targets the `armada` group. Whether that reference resolves to the lead aircraft or the geometric center remains unmeasured. The first version moved the camera back to fit the group.
 
-验收需分别确认：四架正确机型、前一/中间左右二/后一的菱形、间距足够密集且不穿模、左后上方取景、四机完整入镜、短镜头内队形能维持。原生编队间距和 AI 运动尚待用户手动验证。玩家机动作会影响队形，初次查看建议不做剧烈操纵。
+Verify four aircraft of the correct type, with one at the front, two abreast in the middle, and one at the rear. Check spacing, model intersections, the left-rear elevated view, full inclusion of all four aircraft, and whether the formation holds during the shot. Native spacing and AI movement require in-game testing. Avoid abrupt player inputs on the first viewing because player maneuvers can affect the formation.
 
-如果只出现一架，先检查生成数和 numInWing；如果四架分散，检查原生编队参数与 AI 行为；如果队形正确但裁切，优先修机位/FOV。每轮用新任务 ID 保存修正，不把此实验自动记为已通过。
+If only one aircraft appears, check `count` and `numInWing`. If the four aircraft spread out, check the native formation settings and AI behavior. If the formation is correct and cropped, adjust the camera or FOV first. Use a new mission ID for each revision and record the observed result.
 
-## V01 失败与 V02 修正
+## V01 failure and V02 revision
 
-用户实机截图确认生成四架 F-104G，但过场期间各机姿态和位置分离，僚机逐渐飞出画面。V01 判为失败，不将问题简单归为 FOV 过小。
+An in-game screenshot confirmed four F-104Gs spawned. Their attitudes and positions diverged during the cinematic and the wingmen drifted out of frame. V01 failed the formation requirement.
 
-V01 继承了单机模板的 `task=FLY_WAYPOINT`，但 `way{}` 为空；没有为这项跟随航点任务提供航点。缺少明确的飞行任务约束是一个可检查的配置缺口，尚不能由截图证明它就是唯一根因。
+V01 inherited `task=FLY_WAYPOINT` from the single-aircraft template with an empty `way{}` block. The missing waypoints are an observable configuration gap. The screenshot alone cannot establish which factors caused the divergence.
 
-0.1.3 四机任务改用本地 `units/aircraft.scheme.nut` 明确列出的 `STAY_FROMATION`。注意这是 CDK 枚举的实际拼写，不要自行改成 STAY_FORMATION。V02 仅修改此任务值和版本名称，保持机型、数量、间距、速度与相机均不变，等待用户验证是否能保持队形。不引入暂停或每帧传送来掩盖飞行控制问题。单机默认任务保持不变。
+Version 0.1.3 uses `STAY_FROMATION` for the four-aircraft task. This is the exact enum spelling in the local `units/aircraft.scheme.nut`. V02 changed only the task value and version name. Aircraft type, count, spacing, speed, and camera all stayed the same. This diagnostic run used continuous flight without pausing or teleporting each frame. The single-aircraft default task was unchanged.
 
-## V02 失败与需求澄清：固定几何摄影
+## V02 failure and fixed geometry
 
-用户报告 V02 与 V01 一致：僚机只是在追随并尝试保持编队。用户明确要求从一开始就保持相对静止的编队。此时应改为显式几何布局的静态拍摄，不继续把 AI 编队当成固定布局；上节“不引入暂停”仅是上一轮动态编队诊断选择，不能覆盖用户现在澄清的摄影需求。
+The player reported that V02 behaved like V01. Wingmen were pursuing the leader and trying to stay in formation. The requirement was then clarified as a fixed relative layout from the first frame. Use explicit geometry for this photography mode. The decision to keep V02 running at normal time speed applied to that earlier dynamic-flight diagnostic.
 
-V03 STATIC 为独立实验：四个 count=1 单位、同一姿态，只有长机为玩家；位置为长机 `[0,5000,0]`、左右僚机 `[-22,5000,±14]`、尾机 `[-44,5000,0]`。禁用 AI、任务 NONE。四机存活后启动已验证 flat 镜头，随即设置 `missionSetTimeSpeed.speed=0`。暂停是否允许、相机是否在暂停后正确更新均待用户实测，不能声称已实现冻结。
+V03 STATIC was a separate experiment. It used four independent `count=1` aircraft with identical attitudes and only the leader assigned to the player. Positions were `[0,5000,0]` for the leader, `[-22,5000,±14]` for the two wingmen, and `[-44,5000,0]` for the trailing aircraft. AI was disabled and tasks were set to `NONE`. Once all four were alive, the trigger started the verified `flat` camera and immediately set `missionSetTimeSpeed.speed=0`. At this stage, pause behavior and camera updates after freezing were awaiting in-game verification.
 
-此实验解决静态摆拍；若以后要求背景连续运动且四机刚性保持相对位置，需要独立研究统一运动控制，不能将暂停画面称为编队飞行。实验脚本在项目 `experiments/T03_f104g_diamond/generate_static.py`；尚未纳入通用 create 子命令。默认 native diamond 仍是失败待研究路线，不再推荐为静态摄影的可靠方案。
+The experiment covers static photography. Use `experiments/T03_f104g_diamond/generate_static.py` to reproduce it. Static formation generation is still outside the generic `create` command. For normal-time matched flight paths and staged departures, follow [Dynamic formation photography](dynamic-formation.md). Tight native diamond flight and strictly rigid dynamic spacing still need verification.
 
-后续实测结果：用户运行 V03 STATIC 后确认「编队很完美」。四个独立单位、显式菱形坐标、AI关闭及时间倍率0的组合成为已通过的静态编队基线；用户没有单独测量暂停时钟或每架飞机的精确坐标，勿扩展成动态飞行能力。后续优先沿用此几何基线。
+The player subsequently ran V03 STATIC and confirmed that the formation looked perfect. Four independent aircraft, explicit diamond positions, AI off, and a time multiplier of 0 form the accepted static baseline. The player did not independently measure the clock or individual coordinates. Dynamic flight remains a separate capability.
 
-T04 低空仰拍由项目 `experiments/T04_f104g_low_pass/generate.py` 单独生成。80米按离地理解，必须区分地面高程与海拔；Britain原位地面约120米只是上轮HUD估计。本次使用编队质心区域目标和名义45°几何仰角，尚未验收，不要混入已通过配置。
+T04's low-angle shot uses `experiments/T04_f104g_low_pass/generate.py`. The 80 m brief means height above ground. About 120 m for the Britain's original ground location came from an earlier HUD estimate. T04 used an area target at the formation centroid and a nominal geometric elevation angle of 45 degrees. This configuration was initially awaiting acceptance.
 
-后续用户确认 T04「非常好」，并表示编队环节没问题。该低空仰拍整体画面已通过视觉验收，可作为后续涂装场景基线。地面高程、精确离地高度和仰角仍未仪器测量，不将视觉验收扩大为测量精度声明。
+The player later accepted the overall T04 visual result and confirmed the formation looked correct. Use it as a baseline for the subsequent paint-scheme experiment. Ground elevation, precise height above terrain, and angle were not instrumentally measured.

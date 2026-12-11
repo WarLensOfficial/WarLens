@@ -1,56 +1,56 @@
-# CDK 预览操作与排障
+# CDK preview and troubleshooting
 
-用于不开游戏检查真实飞机模型、执行相机探针、导出视口截图。依据 T13/T15 本机实测（客户端2.61.0.64，CDK Sep06 2026 / revision c8315eb）。版本变化时重新验证相关环节。相机与游戏 flat 的对应尚未校准。
+Use the Mission Editor to inspect aircraft models, run camera probes, and export viewport screenshots without launching the game. T13 and T15 were tested locally with client 2.61.0.64 and CDK Sep06 2026, revision `c8315eb`. Repeat the relevant checks when versions change. The correspondence between the editor camera and the game's `flat` camera is still uncalibrated.
 
-## 先复用有效环境
+## Reuse the working environment
 
-F-15/F-16 五机使用项目 `workspace/cdk-t15-filtered`，准备器和启动器位于 `experiments/T15_cdk_spatial_preview/`。已有编辑器实例时先检查它，不再重复复制和启动副本。目录不存在才用项目 `.venv` 运行 `prepare.py --mode filtered`；已存在会停止，勿覆盖运行中的配置。
+For the mixed F-15/F-16 five-aircraft scene, use the isolated copy at `workspace/cdk-t15-filtered`. The preparation and launch scripts are in `experiments/T15_cdk_spatial_preview/`. Check for an existing editor instance before copying or launching another one. If the directory is absent, use the project `.venv` to run `prepare.py --mode filtered`. The script stops if the directory already exists, preserving the running configuration.
 
-有效原生索引见 [photo-composition.md](photo-composition.md) 的“空机型与资源索引诊断”。优先沿用已验证的机型家族过滤；不再从全机型扫描、本地 model 别名路线重新开始。原 CDK、用户任务和首选 V07 均保留。
+Reuse the verified aircraft-family filter in [Missing unit classes and resource indexing](photo-composition.md#missing-unit-classes-and-resource-indexing). An unrestricted scan and local `model` aliases already failed. Preserve the original CDK installation, user missions, and preferred V07.
 
-启动使用该实验的 `open_preview.ps1`。只启动 CDK 不代表获准运行游戏；不得点击 Run mission。独立验证通常只需一个工作实例；比较配置前记录实例对应路径，避免把不同实例的窗口、日志和模型状态混在一起。
+Launch the experiment with `open_preview.ps1`. Permission to start the CDK is limited to the editor. Leave **Run mission** untouched unless the player explicitly authorizes game launch. One working instance normally suffices for independent checks. Identify each instance's path before comparing configurations so its window, logs, and model state stay together.
 
-## 已验证的操作路径
+## Verified controls
 
-| 目标 | 操作 | 成功判据 |
+| Goal | Control | Success criterion |
 |---|---|---|
-| 加载任务 | 先选编辑器地图，再 Mission Editor → Load mission，选择原生任务副本 | 无 Wrong unit / empty class；进一步检查真实模型 |
-| 显示飞机 | Mission Editor 工具栏 Show units assets | 出现机身、机翼和尾翼，不能只有绿色飞机图标 |
-| 执行命令文件 | Tools → Run batch file，选择 `.dcmd` | 检查控制台读回和实际视口，不只检查执行日志 |
-| 导出图片 | Tools → Create screenshot；批处理中也已验证 `screenshot.create` | 打开提示所指的实际图片，确认全部飞机和方向正确 |
-| 网格叠加 | 视口左上角 Custom/Perspective 右键 → Wireframe, Edged faces | 观察网格，再导出核对；不等同于飞机纯线框或白模 |
-| 返回视口 | 关闭 Screenshot saved，再关闭控制台遮挡 | 可直接观察当前模型，保留可用状态 |
+| Load a mission | Select the editor map, then **Mission Editor → Load mission** and choose a copy of the native mission | Check for `Wrong unit` or `empty class` and then inspect the actual aircraft models |
+| Show aircraft | **Show units assets** on the Mission Editor toolbar | Fuselage, wings, and tail are visible in addition to the green aircraft icon |
+| Run a batch | **Tools → Run batch file**, then select the `.dcmd` | Check console readback and the visible viewport |
+| Export an image | **Tools → Create screenshot**, or the verified batch command `screenshot.create` | Open the reported image and check that all aircraft and their orientation are correct |
+| Show a mesh overlay | Right-click **Custom/Perspective** at the top left of the viewport and choose **Wireframe, Edged faces** | Confirm the overlay visually and in the export. Solid models with edges have their own status, separate from pure wireframe or untextured white models |
+| Return to the viewport | Close **Screenshot saved**, then close the console if it covers the view | The current model view is visible and remains usable |
 
-Show units assets 和 Wireframe 都是开关；先看当前状态，不能每次无条件切换。T15 中 `editor.command Plugin.MissionEditor.Show.UnitAssets` 返回执行成功，但随后仍只有图标；点击工具栏后真实模型出现。以画面为准，不推断该命令在所有状态下都无效。
+**Show units assets** and **Wireframe** toggle their current state. Inspect the viewport before toggling. In T15, `editor.command Plugin.MissionEditor.Show.UnitAssets` reported success but left only icons visible. Clicking the toolbar made the real models appear. Use the visible result to verify each operation.
 
-本机部分按键/文本输入尝试未见预期结果，而菜单点击生效。出现这种情况时刷新焦点和画面，按电脑操作技能的恢复流程检查；仍无变化就使用已观察到的菜单，不反复发送同一个快捷键。不得把未见变化记成操作已完成。
+Some local keyboard and text-input attempts had no visible effect while a menu click worked. Refresh the focus and relevant screen state and follow the computer-use recovery procedure. If there is still no change, use the observed menu interaction. Record only visible changes as completed operations.
 
-T15 实际背景为 Britain，任务仍引用 Sinai；这只验证模型和截图能力。任务声明地图不等于编辑器已加载同一地形。需要检查离地高度或背景透视时，先核对实际地图。
+T15 showed Britain in the editor while the mission still referenced Sinai. This verified models and screenshot export. For ground clearance or background perspective, check which map the editor actually loaded.
 
-## 电脑操作中的高频问题
+## Common computer-use issues
 
-按当前可用的电脑操作技能初始化、选窗和观察；工具不可用时如实说明，不把“连接恢复”当成 CDK 验证通过。
+Initialize the available computer-use tool, select the correct window, and observe its current state. If the tool is unavailable, report that blocker. A restored connection only confirms access to the UI.
 
-文件选择器可能是单独窗口。打开后列出该实例窗口，取得返回的对话框句柄，再观察文件名输入框。优先通过输入框设置绝对文件路径；文件已经可见时也可从最新画面双击。不要把主窗口的截图坐标拿去操作新对话框，不复用上一次的元素编号。
+A file picker can open in a separate window. List the editor's windows, find the returned dialog handle, and inspect its filename field. Prefer entering the full path there. If the file is already visible, double-click it using the latest observation. Use coordinates or element IDs from the current dialog observation.
 
-每个依赖界面状态的操作后刷新并检查结果。若当前截图仍像旧帧，先重新观察，不立即重复切换或得出“没有生效”的结论。截图结果中的图片内容直接显示；不要将整份含图像数据的返回对象打印成文本。
+Refresh after each action that depends on the UI state. If the screenshot still resembles an old frame, observe it again before toggling or concluding that an action failed. Display the returned screenshot directly and keep the image payload out of text output.
 
-原生截图提示给出实际输出路径和编号。不要猜测固定 de_scrn 编号；复制本次原图到忽略的 `outputs/` 或 `workspace/` 并记录来源。保留原图，不用旋转、裁切或生成图来掩盖机位问题。视口截图仍是实时 GPU 渲染，不是完全不渲染。
+Use the actual file path and sequence number shown in the native screenshot notification. Copy the original into ignored `outputs/` or `workspace/` and record its source. Keep the original intact so rotation, cropping, or generated imagery cannot obscure a camera issue. Viewport screenshots use live GPU rendering.
 
-## 相机实验须单独校准
+## Calibrate camera experiments separately
 
-目前掌握命令入口与截图操作，尚未掌握从任意初始状态稳定设置摄影相机的方法。`probe_upright.dcmd` 仅保留取得正向截图时的序列，不是通用机位预设。
+Command execution and screenshot capture work locally. Setting a photography camera reliably from an arbitrary initial editor state remains unverified. `probe_upright.dcmd` records the sequence that produced one upright screenshot and is specific to that starting state.
 
-T15 的 `camera.at`、`camera.dir`、`camera.pos` 组合曾出现倒置、位置移动和占幅异常。读回方向、位置和 FOV 数字，只能证明内部数值，不能证明实际投影正确；up 参数的绝对滚转含义、FOV单位及游戏对应关系仍未定位。不要据此猜测“改成弧度即可”或“up=-Y总能修好”。
+T15 combinations of `camera.at`, `camera.dir`, and `camera.pos` sometimes produced an upside-down view, unexpected movement, or inconsistent framing. Orientation, position, and FOV readbacks describe internal values. The actual image still needs verification. The absolute roll meaning of the up parameter, FOV units, and correspondence to the game are unresolved. Treat switching to radians or setting `up=-Y` as unverified hypotheses.
 
-后续校准先保留一张可用前态及其相机读回、画幅、地图、模型开关。明确一个假设，每轮仅改变一个待验证因素，记录命令前后状态与实际图片。保持单位位置、姿态、皮肤不变；缺少位置读回时不能仅凭朝向判断成功。只有恢复相同前态仍能重复得到相同画面，才提升为可复用相机预设。
+For further calibration, preserve a usable starting screenshot and its camera readbacks, framing, map, and model visibility setting. Change one factor at a time and record the before/after state and screenshot. Keep aircraft positions, attitudes, and skins fixed. A direction readback alone leaves camera position unverified. Promote a sequence to a reusable preset only when restoring the same starting state reliably reproduces the same image.
 
-## 避免再次长时间试错
+## Stop conditions
 
-- 将“模型能显示并导出”和“相机能精确复现”分为两个验收点。前者通过就保存证据；后者失败不需要重做资源索引。
-- 相机同类异常连续两轮没有明确改善时，停止叠加命令和盲试数字，保留最佳截图，列出尚未定位的变量，转入独立最小校准实验。避免在构图任务里无限研究引擎。
-- 本机已证明失败的 model 别名、无过滤全机型扫描，不因新一轮开始就重试；只有新的日志、文档或版本变化提供依据时再研究。
-- 优先查当前实例日志和命令帮助；网络源码检索若超时或没有产生可用结果，结束该请求并记录缺口，不在继续操作时长期反复轮询。
-- 研究结束整理输入、前态、命令、截图、失败模式和状态；不把最新截图自动当作最好结果，不将局部预览通过升级为完整自动拟合或游戏验收通过。
+- Save separate evidence for model display and screenshot export, and for precise camera reproduction. Retain a working resource index when a camera test fails.
+- After two rounds with no clear improvement on the same camera issue, keep the best screenshot, list the variables you have yet to isolate, and move to a minimal calibration experiment.
+- Revisit failed model aliases or unfiltered aircraft scans only when a log, documentation, or version change provides new evidence.
+- Check local logs and command help first. If an online source query times out or yields nothing usable, record the information gap and move on.
+- Record the inputs, starting state, commands, screenshots, failure modes, and final status. Select the best image based on the result and record preview, automatic fitting, and in-game acceptance separately.
 
-详细证据：项目 `experiments/T15_cdk_spatial_preview/RESULTS.md`。实体截图 `outputs/warlens_t15_cdk_spatial_preview/solid_models.jpg`；正向网格叠加 `edged_faces_upright.jpg`。纯白模、飞机纯线框、稳定自动重载和精确相机对应尚未验证。
+Detailed evidence is in `experiments/T15_cdk_spatial_preview/RESULTS.md`. The solid-model screenshot is `outputs/warlens_t15_cdk_spatial_preview/solid_models.jpg` and the upright edged-face image is `edged_faces_upright.jpg`. Pure white models, aircraft-only wireframe, reliable automatic reload, and exact camera correspondence remain unverified.
